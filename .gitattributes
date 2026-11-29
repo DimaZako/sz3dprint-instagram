@@ -1,0 +1,5 @@
+# Same line endings locally (Windows) and in GitHub Actions (Linux)
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.otf binary

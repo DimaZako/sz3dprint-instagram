@@ -1,0 +1,23 @@
+{
+  "studio_name": "SZ.3dprint",
+  "instagram_handle": "@sz.3dprint",
+  "logo_path": "brand/logo.png",
+  "card_style": 1,
+  "about_rotation": [1],
+  "fonts": {
+    "headline": "assets/fonts/InterDisplay-Bold.otf",
+    "label": "assets/fonts/Inter-SemiBold.otf",
+    "body": "assets/fonts/Inter-Regular.otf"
+  },
+  "font_license": "assets/fonts/OFL-LICENSE.txt",
+  "colors": {
+    "background": "#14171B",
+    "surface": "#23282E",
+    "primary": "#1E8FE6",
+    "accent": "#3FD0F5",
+    "primary_dark": "#1B5FC4",
+    "text": "#FFFFFF",
+    "text_muted": "#A9B4C0"
+  },
+  "colors_note": "Approximated from the logo screenshot; approved by the owner."
+}

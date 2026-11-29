@@ -1,0 +1,125 @@
+# Publishes the queued post for today (Kyiv date) from posts/<date>/.
+# Posts are prepared locally once a week with /weekly-batch; no Claude runs here.
+# Secrets used: IG_ACCESS_TOKEN, IG_USER_ID (publish step only).
+# Repo variable PUBLISH_ENABLED must be 'true' for real publishing.
+
+name: Daily post
+
+on:
+  schedule:
+    - cron: "43 15 * * *"   # 15:43 UTC = 17:43 Kyiv in winter (18:43 in summer)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: лише показати запити, нічого не публікувати"
+        type: boolean
+        default: true
+
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Date in Kyiv
+        id: date
+        run: echo "date=$(TZ=Europe/Kyiv date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Check queue
+        id: queue
+        run: python scripts/check_queue.py --date "${{ steps.date.outputs.date }}" --github-output
+
+      - name: Queue is empty
+        if: steps.queue.outputs.exists != 'true'
+        run: |
+          echo "::error::Черга постів порожня, запусти /weekly-batch (немає posts/${{ steps.date.outputs.date }}/post.json)"
+          exit 1
+
+      - name: Already published
+        if: steps.queue.outputs.status == 'published'
+        run: echo "::notice::Пост на ${{ steps.date.outputs.date }} уже опубліковано, нічого не роблю."
+
+      - name: Decide mode
+        id: mode
+        if: steps.queue.outputs.status != 'published'
+        env:
+          DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
+        run: |
+          if [ "$PUBLISH_ENABLED" = "true" ] && [ "$DRY_RUN_INPUT" != "true" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Режим: ПУБЛІКАЦІЯ"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Режим: DRY-RUN (PUBLISH_ENABLED='$PUBLISH_ENABLED', dry_run='$DRY_RUN_INPUT')"
+          fi
+
+      - name: Validate post
+        if: steps.queue.outputs.status != 'published'
+        run: python scripts/validate_post.py "posts/${{ steps.date.outputs.date }}/post.json"
+
+      - name: Publish (dry run)
+        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish != 'true'
+        run: >
+          python scripts/publish.py "posts/${{ steps.date.outputs.date }}/post.json" --dry-run
+          --repo "${{ github.repository }}" --sha "${{ github.sha }}"
+
+      - name: Publish to Instagram
+        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: >
+          python scripts/publish.py "posts/${{ steps.date.outputs.date }}/post.json"
+          --repo "${{ github.repository }}" --sha "${{ github.sha }}"
+
+      - name: Commit status and history
+        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true'
+        run: |
+          DATE="${{ steps.date.outputs.date }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.jsonl "posts/$DATE/post.json"
+          git commit -m "Опубліковано пост $DATE"
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then exit 0; fi
+            echo "Push не вдався (спроба $i), повторюю..."; sleep 5
+          done
+          echo "::error::Пост опубліковано, але не вдалося запушити history.jsonl і post.json. Запуште вручну, інакше можливий дубль."
+          exit 1
+
+      - name: Warn when queue runs low
+        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true' && fromJSON(steps.queue.outputs.remaining) <= 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REMAINING: ${{ steps.queue.outputs.remaining }}
+          LAST_DATE: ${{ steps.queue.outputs.last_date }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          TITLE="Черга постів закінчується"
+          BODY="@$OWNER у черзі лишилось постів: $REMAINING (останній: ${LAST_DATE:-немає}). Запусти /weekly-batch і запуш нову чергу."
+          NUMBER=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

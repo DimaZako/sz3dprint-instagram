@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "status": "draft",
+  "rubric": "materials",
+  "rubric_label": "Матеріали",
+  "topic": "PLA роблять з кукурудзи!",
+  "keywords": [],
+  "headline": "PLA роблять з кукурудзи",
+  "card_text": "",
+  "caption": "Короткий текст @a @b #3dprinting #pla #зайвийтег",
+  "hashtags": ["#3dprinting", "#pla", "#sz3dprint", "без решітки"],
+  "alt_text": "",
+  "cta": "так",
+  "sources": [
+    {"title": "Вікіпедія", "url": "https://uk.wikipedia.org/wiki/Полілактид", "claim": "PLA з крохмалю"},
+    {"title": "Блог", "url": "blog.example/pla", "claim": ""}
+  ]
+}

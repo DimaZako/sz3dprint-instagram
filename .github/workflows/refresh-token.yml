@@ -1,0 +1,40 @@
+# Refreshes the long-lived Instagram token every Sunday and stores it back
+# into the repo secret IG_ACCESS_TOKEN.
+# Secrets used: IG_ACCESS_TOKEN, GH_PAT_SECRETS (fine-grained PAT for this repo
+# with "Secrets: Read and write" permission; GITHUB_TOKEN cannot write secrets).
+
+name: Refresh Instagram token
+
+on:
+  schedule:
+    - cron: "17 6 * * 0"   # Sundays 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-token
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Refresh token
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT_SECRETS }}
+        run: python scripts/refresh_token.py

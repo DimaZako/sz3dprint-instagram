@@ -1,0 +1,23 @@
+{
+  "timezone": "Europe/Kyiv",
+  "schedule": {
+    "monday":    {"rubric": "history_records", "label": "Історія і рекорди"},
+    "tuesday":   {"rubric": "materials",    "label": "Матеріали"},
+    "wednesday": {"rubric": "technologies", "label": "Технології"},
+    "thursday":  {"rubric": "myth_or_fact", "label": "Міф чи правда"},
+    "friday":    {"rubric": "applications", "label": "Де це використовують"},
+    "saturday":  {"rubric": "client_tips",  "label": "Порада замовнику"},
+    "sunday":    {"rubric": "fdm_tips",     "label": "Поради FDM"}
+  },
+  "cta_every_n_posts": 3,
+  "cta_always_rubrics": ["client_tips"],
+  "hashtags": {
+    "base": ["#3dprinting", "#3дпринтер", "#3ддрук"],
+    "brand": "#sz3dprint"
+  },
+  "repeat_window_days": 180,
+  "instagram": {
+    "api_host": "graph.instagram.com",
+    "graph_api_version": "v27.0"
+  }
+}

@@ -1,0 +1,8 @@
+{"date": "2026-04-01", "status": "published", "rubric": "history", "topic": "Стара тема поза вікном 180 днів", "keywords": ["старе"], "cta": false}
+{"date": "2026-08-01", "status": "published", "rubric": "history", "topic": "Тема всередині вікна 180 днів", "keywords": ["вікно"], "cta": false}
+{"date": "2026-11-20", "status": "published", "rubric": "applications", "topic": "3D-друковані протези для дітей", "keywords": ["протези", "медицина"], "cta": true}
+{"date": "2026-11-21", "status": "published", "rubric": "client_tips", "topic": "Як підготувати STL-файл до друку", "keywords": ["STL", "модель"], "cta": false}
+{"date": "2026-11-22", "status": "published", "rubric": "records", "topic": "Найменша надрукована скульптура", "keywords": ["мікродрук"], "cta": false}
+{"date": "2026-11-23", "status": "failed", "rubric": "history", "topic": "Невдалий запуск, не опубліковано", "keywords": [], "cta": false}
+{"date": "2026-11-24", "status": "published", "rubric": "materials", "topic": "PLA роблять з кукурудзи", "keywords": ["PLA", "біопластик"], "cta": false}
+{"date": "2026-11-28", "status": "published", "rubric": "client_tips", "topic": "Від чого залежить строк друку", "keywords": ["строки"], "cta": true}

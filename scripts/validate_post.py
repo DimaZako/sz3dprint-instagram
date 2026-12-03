@@ -1,6 +1,6 @@
 """Validate a prepared post before it is committed and published.
 
-Usage: python scripts/validate_post.py posts/<YYYY-MM-DD>/post.json [--before-render] [--history PATH]
+Usage: python scripts/validate_post.py posts/<YYYY-MM-DD>-<slot>/post.json [--before-render] [--history PATH]
 
 --before-render checks only the text fields (run it before render_card.py);
 without it the slides card.jpg and about.jpg are checked too.
@@ -39,7 +39,7 @@ CARD_SIZE = (1080, 1350)
 CARD_MAX_BYTES = 8 * 1024 * 1024
 TOPIC_SIMILARITY = 0.85
 
-STR_FIELDS = ["date", "status", "rubric", "rubric_label", "topic", "headline", "card_text", "caption", "alt_text"]
+STR_FIELDS = ["date", "slot", "status", "rubric", "rubric_label", "topic", "headline", "card_text", "caption", "alt_text"]
 LIST_FIELDS = ["keywords", "hashtags", "sources"]
 STATUSES = {"ready", "published"}
 
@@ -162,7 +162,7 @@ def check_topic(post: dict, posts: list[dict], window_days: int, errors: list[st
     window = timedelta(days=window_days)
     norm = normalize_topic(topic)
     for e in posts:
-        if e.get("date") == post.get("date") or not day - window <= e["_date"] <= day + window:
+        if (e.get("date"), e.get("slot")) == (post.get("date"), post.get("slot"))                 or not day - window <= e["_date"] <= day + window:
             continue  # the post itself, or outside the repeat window
         old = normalize_topic(e.get("topic", ""))
         if not old:
@@ -235,10 +235,18 @@ def check_rubric(post: dict, settings: dict, errors: list[str]) -> None:
         errors.append(f"rubric_label «{post['rubric_label']}» має бути «{slot['label']}».")
 
 
-def check_folder(post: dict, post_path: Path, errors: list[str]) -> None:
+def check_folder(post: dict, post_path: Path, settings: dict, errors: list[str]) -> None:
+    """Folder must be posts/<date>-<slot>/ and match the date and slot inside post.json."""
+    slot = post.get("slot")
+    if isinstance(slot, str) and slot and slot not in settings.get("slots", {}):
+        errors.append(f"Поле «slot» = «{slot}», а має бути одне з: {', '.join(sorted(settings.get('slots', {})))}.")
     folder = post_path.parent.name
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", folder) and post.get("date") != folder:
-        errors.append(f"Дата в post.json ({post.get('date')}) не збігається з папкою {folder}.")
+    expected = f"{post.get('date')}-{slot}"
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{4}", folder):
+        if folder != expected:
+            errors.append(f"Дата і слот у post.json ({expected}) не збігаються з папкою {folder}.")
+    elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", folder):
+        errors.append(f"Папка {folder} без слоту: перейменуйте на {expected}.")
 
 
 def validate(post_path: Path, history_path: Path, before_render: bool = False,
@@ -254,11 +262,12 @@ def validate(post_path: Path, history_path: Path, before_render: bool = False,
 
     settings = load_settings()
     # The queue is the folder that holds posts/<date>/ (posts/ for real posts).
-    posts = timeline(load_history(history_path), load_queue(posts_dir or post_path.parent.parent))
+    posts = timeline(load_history(history_path, settings.get("legacy_slot", "1800")),
+                     load_queue(posts_dir or post_path.parent.parent))
     errors: list[str] = []
     warnings: list[str] = []
     check_fields(post, errors)
-    check_folder(post, post_path, errors)
+    check_folder(post, post_path, settings, errors)
     check_rubric(post, settings, errors)
     check_caption(post, settings, errors, warnings)
     check_sources(post, errors)

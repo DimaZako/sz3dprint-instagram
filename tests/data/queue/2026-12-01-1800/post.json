@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "slot": "1800",
+  "status": "ready",
+  "rubric": "materials",
+  "rubric_label": "Матеріали",
+  "topic": "Сушіння філаменту перед друком",
+  "keywords": [
+    "сушіння"
+  ],
+  "cta": true,
+  "caption": "Текст про сушіння. #sz3dprint"
+}

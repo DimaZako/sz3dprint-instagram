@@ -1,5 +1,7 @@
 {
   "timezone": "Europe/Kyiv",
+  "slots": {"0900": "09:00", "1800": "18:00"},
+  "legacy_slot": "1800",
   "schedule": {
     "monday":    {"rubric": "history_records", "label": "Історія і рекорди"},
     "tuesday":   {"rubric": "materials",    "label": "Матеріали"},

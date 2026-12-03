@@ -28,11 +28,12 @@ def check(name, cond, detail=""):
 
 
 NO_POSTS = "tests/data/no_posts"   # does not exist: empty queue
-QUEUE = "tests/data/queue"         # 2026-12-01 ready+CTA, 2026-12-02 ready, 2026-12-03 published
+QUEUE = "tests/data/queue"         # slot 1800: 2026-12-01 ready+CTA, 2026-12-02 ready, 2026-12-03 published
 
 
-def plan(date, history=HISTORY, posts_dir=NO_POSTS):
-    code, out, err = run("scripts/plan_today.py", "--date", date, "--history", history, "--posts-dir", posts_dir)
+def plan(date, history=HISTORY, posts_dir=NO_POSTS, slot="1800"):
+    code, out, err = run("scripts/plan_today.py", "--date", date, "--slot", slot, "--history", history,
+                         "--posts-dir", posts_dir)
     return code, (json.loads(out) if code == 0 else None), err
 
 
@@ -99,32 +100,72 @@ check("03.12: post.json зі status published -> already_published=true", p and 
 _, p, _ = plan("2026-12-05", posts_dir=QUEUE)
 check("05.12: поста немає -> already_exists=false", p and p["already_exists"] is False)
 
+print("== два слоти на день (09:00 і 18:00)")
+_, p, err = plan("2026-12-02", posts_dir=QUEUE, slot="0900")
+check("02.12 09:00: та сама рубрика дня, слот і папка posts/2026-12-02-0900",
+      p and p["slot"] == "0900" and p["post_id"] == "2026-12-02-0900" and p["folder"] == "posts/2026-12-02-0900"
+      and p["rubric"] == "technologies", err or str(p))
+check("02.12 09:00: слот 18:00 цього дня зайнятий, а 09:00 вільний -> already_exists=false",
+      p and p["already_exists"] is False)
+check("02.12 09:00: CTA був 01.12 18:00, між ними 0 постів -> cta_due=false", p and p["cta_due"] is False, str(p))
+check("02.12 09:00: тема з 02.12 18:00 (той самий день) є в recent_topics",
+      p and any(t["post_id"] == "2026-12-02-1800" for t in p["recent_topics"]), str(p and p["recent_topics"]))
+_, p, _ = plan("2026-12-04", posts_dir=QUEUE, slot="0900")
+check("04.12 09:00: після CTA 01.12 18:00 пости 02.12 і 03.12 -> cta_due=true", p and p["cta_due"] is True, str(p))
+code, _, err = plan("2026-12-04", posts_dir=QUEUE, slot="1200")
+check("невідомий слот 1200 -> помилка з переліком слотів", code == 1 and "0900" in err and "1800" in err, err)
+_, p, _ = plan("2026-11-28")
+check("старий запис history без slot рахується як 18:00", p and p["already_published"] is True)
+_, p, _ = plan("2026-11-28", slot="0900")
+check("той самий день, слот 09:00 -> не опублікований", p and p["already_published"] is False)
+
 print("== next_dates.py / check_queue.py")
 code, out, err = run("scripts/next_dates.py", "--start", "2026-12-01", "--count", "3", "--posts-dir", QUEUE)
-check("next_dates: пропускає дати з post.json (01–03.12) -> 04, 05, 06.12",
-      code == 0 and out.split() == ["2026-12-04", "2026-12-05", "2026-12-06"], out + err)
-code, out, err = run("scripts/next_dates.py", "--start", "2026-11-30", "--count", "4", "--posts-dir", QUEUE)
-check("next_dates: 30.11 вільна, далі після черги", out.split() == ["2026-11-30", "2026-12-04", "2026-12-05", "2026-12-06"], out)
+check("next_dates: у 01–03.12 зайнято 18:00 -> вільні лише 09:00",
+      code == 0 and out.splitlines() == ["2026-12-01 0900", "2026-12-02 0900", "2026-12-03 0900"], out + err)
+code, out, err = run("scripts/next_dates.py", "--start", "2026-11-30", "--count", "2", "--posts-dir", QUEUE)
+check("next_dates: 30.11 обидва слоти вільні, 01.12 лише 09:00",
+      out.splitlines() == ["2026-11-30 0900", "2026-11-30 1800", "2026-12-01 0900"], out)
 code, out, err = run("scripts/next_dates.py", "--posts-dir", NO_POSTS)
-check("next_dates: типово 7 дат, починаючи із завтра", code == 0 and len(out.split()) == 7, out + err)
+check("next_dates: типово 7 днів по 2 слоти, починаючи із завтра", code == 0 and len(out.splitlines()) == 14, out + err)
 
 
-def queue_state(date, posts_dir=QUEUE):
-    code, out, err = run("scripts/check_queue.py", "--date", date, "--posts-dir", posts_dir)
+def queue_state(date, posts_dir=QUEUE, slot="1800"):
+    code, out, err = run("scripts/check_queue.py", "--date", date, "--slot", slot, "--posts-dir", posts_dir)
     return code, dict(line.split("=", 1) for line in out.split("\n") if "=" in line), err
 
 
 code, q, err = queue_state("2026-12-01")
-check("check_queue 01.12: exists, ready, лишилось 1 (02.12)",
+check("check_queue 01.12 18:00: exists, ready, лишилось 1 (02.12 18:00)",
       code == 0 and q.get("exists") == "true" and q.get("status") == "ready" and q.get("remaining") == "1"
-      and q.get("last_date") == "2026-12-02", str(q) + err)
+      and q.get("last") == "2026-12-02-1800" and q.get("post_id") == "2026-12-01-1800", str(q) + err)
+_, q, _ = queue_state("2026-12-01", slot="0900")
+check("check_queue 01.12 09:00: поста немає, але далі в черзі 2 пости", q.get("exists") == "false"
+      and q.get("remaining") == "2", str(q))
+
+
+def now_state(when):
+    code, out, err = run("scripts/check_queue.py", "--now", "--now-time", when, "--posts-dir", QUEUE)
+    return dict(line.split("=", 1) for line in out.split("\n") if "=" in line)
+
+
+for when, due, slot in [("2026-12-02T09:00", "true", "0900"), ("2026-12-02T09:07", "true", "0900"),
+                        ("2026-12-02T10:59", "true", "0900"), ("2026-12-02T08:00", "false", ""),
+                        ("2026-12-02T11:00", "false", ""), ("2026-12-02T17:00", "false", ""),
+                        ("2026-12-02T18:03", "true", "1800"), ("2026-12-02T19:59", "true", "1800"),
+                        ("2026-12-02T20:00", "false", "")]:
+    q = now_state(when)
+    check(f"--now {when[11:]} за Києвом -> due={due} {slot}", q.get("due") == due and q.get("slot") == slot, str(q))
+q = now_state("2026-12-02T18:10")
+check("--now 18:10 02.12 -> post_id 2026-12-02-1800, exists", q.get("post_id") == "2026-12-02-1800" and q.get("exists") == "true", str(q))
 _, q, _ = queue_state("2026-12-03")
 check("check_queue 03.12: status published", q.get("status") == "published" and q.get("remaining") == "0")
 _, q, _ = queue_state("2026-12-10")
 check("check_queue 10.12: exists=false (порожня черга)", q.get("exists") == "false" and q.get("status") == "")
 with tempfile.TemporaryDirectory() as tmp:
     gh_out = Path(tmp) / "out.txt"
-    r = subprocess.run([PY, "scripts/check_queue.py", "--date", "2026-12-01", "--posts-dir", QUEUE, "--github-output"],
+    r = subprocess.run([PY, "scripts/check_queue.py", "--date", "2026-12-01", "--slot", "1800", "--posts-dir", QUEUE,
+                        "--github-output"],
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                        env={**__import__("os").environ, "GITHUB_OUTPUT": str(gh_out)})
     check("check_queue --github-output пише в $GITHUB_OUTPUT",
@@ -132,11 +173,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # ---------- validate_post.py ----------
 print("== validate_post.py")
-good = "tests/validate/2026-11-30/post.json"
+good = "tests/validate/2026-11-30-1800/post.json"
 code, out, err = run("scripts/render_card.py", good)
 check("рендер картки для валідного поста", code == 0, err)
 check("  рендер робить і about.jpg (слайд «Про нас»)",
-      code == 0 and (ROOT / "tests/validate/2026-11-30/about.jpg").is_file() and "Про нас" in out, out + err)
+      code == 0 and (ROOT / "tests/validate/2026-11-30-1800/about.jpg").is_file() and "Про нас" in out, out + err)
 check("  слайд «Про нас» завжди в дизайні 1 «Список» (brand.json)", "дизайн 1)" in out, out)
 for extra_day in ("2026-12-01", "2026-12-02"):
     with tempfile.TemporaryDirectory() as tmp:
@@ -173,15 +214,15 @@ expected = [
     "«status» = «draft»", "«keywords» має бути", "«card_text» відсутнє", "«alt_text» відсутнє",
     "«cta» має бути", "Некоректні хештеги", "в caption, але не в полі", "в полі «hashtags», але не в caption",
     "брендового хештегу", "некоректний URL", "Вікіпедія не рахується", "повторює тему від 2026-11-24",
-    "Немає слайда", "не відповідає дню 2026-11-29",
+    "Немає слайда", "не відповідає дню 2026-11-29", "«slot» відсутнє",
 ]
 check("поганий пост -> код 1", code == 1)
 for e in expected:
     check(f"  є помилка: {e}", e in err, err)
 
 with tempfile.TemporaryDirectory() as tmp:
-    d = Path(tmp) / "2026-11-30"
-    shutil.copytree(ROOT / "tests/validate/2026-11-30", d)
+    d = Path(tmp) / "2026-11-30-1800"
+    shutil.copytree(ROOT / "tests/validate/2026-11-30-1800", d)
     post = json.loads((d / "post.json").read_text(encoding="utf-8"))
 
     def variant(mutate, card=None):
@@ -248,9 +289,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check("alt_text 1000 знаків -> без помилки", "alt_text має" not in err, err)
 
 with tempfile.TemporaryDirectory() as tmp:
-    d = Path(tmp) / "2026-11-30"
+    d = Path(tmp) / "2026-11-30-1800"
     d.mkdir()
-    shutil.copy(ROOT / "tests/validate/2026-11-30/post.json", d / "post.json")
+    shutil.copy(ROOT / "tests/validate/2026-11-30-1800/post.json", d / "post.json")
     code, out, err = run("scripts/validate_post.py", str(d / "post.json"), "--history", HISTORY, "--before-render")
     check("--before-render: без слайдів, але текст правильний -> код 0", code == 0, out + err)
     code, out, err = run("scripts/validate_post.py", str(d / "post.json"), "--history", HISTORY)
@@ -261,12 +302,25 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out, err = run("scripts/validate_post.py", str(d / "post.json"), "--history", HISTORY, "--before-render")
     check("--before-render ловить емодзі ще до рендеру", code == 1 and "емодзі" in err, err)
 
+# folder and slot must match
+with tempfile.TemporaryDirectory() as tmp:
+    for folder, slot, expect in [("2026-11-30-0900", "1800", "не збігаються з папкою 2026-11-30-0900"),
+                                 ("2026-11-30", "1800", "без слоту"),
+                                 ("2026-11-30-1200", "1200", "«slot» = «1200»")]:
+        d2 = Path(tmp) / folder
+        d2.mkdir()
+        p5 = json.loads((ROOT / "tests/validate/2026-11-30-1800/post.json").read_text(encoding="utf-8"))
+        p5["slot"] = slot
+        (d2 / "post.json").write_text(json.dumps(p5, ensure_ascii=False), encoding="utf-8")
+        code, out, err = run("scripts/validate_post.py", str(d2 / "post.json"), "--history", HISTORY, "--before-render")
+        check(f"папка {folder}, slot {slot} -> помилка «{expect}»", code == 1 and expect in err, err)
+
 # validate_post.py with a queue next to the post
 with tempfile.TemporaryDirectory() as tmp:
-    shutil.copytree(ROOT / "tests/validate/2026-11-30", Path(tmp) / "2026-11-30")
-    for qd in ("2026-12-01", "2026-12-02", "2026-12-03"):
+    shutil.copytree(ROOT / "tests/validate/2026-11-30-1800", Path(tmp) / "2026-11-30-1800")
+    for qd in ("2026-12-01-1800", "2026-12-02-1800", "2026-12-03-1800"):
         shutil.copytree(ROOT / QUEUE / qd, Path(tmp) / qd)
-    pj = Path(tmp) / "2026-11-30" / "post.json"
+    pj = Path(tmp) / "2026-11-30-1800" / "post.json"
     code, out, err = run("scripts/validate_post.py", str(pj), "--history", HISTORY)
     check("пост із чергою поруч: власна тема не вважається повтором", code == 0, out + err)
     p4 = json.loads(pj.read_text(encoding="utf-8"))
@@ -279,13 +333,13 @@ with tempfile.TemporaryDirectory() as tmp:
 # ---------- preview.py ----------
 print("== preview.py")
 with tempfile.TemporaryDirectory() as tmp:
-    shutil.copytree(ROOT / "tests/validate/2026-11-30", Path(tmp) / "2026-11-30")
-    for qd in ("2026-12-01", "2026-12-02", "2026-12-03"):
+    shutil.copytree(ROOT / "tests/validate/2026-11-30-1800", Path(tmp) / "2026-11-30-1800")
+    for qd in ("2026-12-01-1800", "2026-12-02-1800", "2026-12-03-1800"):
         shutil.copytree(ROOT / QUEUE / qd, Path(tmp) / qd)
     code, out, err = run("scripts/preview.py", "--posts-dir", tmp)
     page = (Path(tmp) / "preview.html").read_text(encoding="utf-8") if (Path(tmp) / "preview.html").exists() else ""
     check("preview.html створено, у підсумку 3 пости ready", code == 0 and "постів у черзі: 3" in out, out + err)
-    check("  обидва слайди поруч для 30.11", 'src="2026-11-30/card.jpg"' in page and 'src="2026-11-30/about.jpg"' in page)
+    check("  обидва слайди поруч для 30.11", 'src="2026-11-30-1800/card.jpg"' in page and 'src="2026-11-30-1800/about.jpg"' in page)
     check("  повний caption і хештеги", "Човен вагою понад дві тонни" in page and 'class="tag">#sz3dprint' in page)
     check("  опублікований пост (03.12) не показується", "Опублікований пост у черзі" not in page)
     check("  немає слайдів -> видиме попередження", "Немає card.jpg" in page)
@@ -302,7 +356,7 @@ import mock_graph  # noqa: E402
 
 server = mock_graph.start()
 base = f"http://127.0.0.1:{server.server_port}"
-GOOD = "tests/validate/2026-11-30/post.json"
+GOOD = "tests/validate/2026-11-30-1800/post.json"
 FAST = ["--poll-interval", "0.05", "--url-retry-pause", "0.05", "--retry-backoff-scale", "0.01"]
 
 
@@ -315,8 +369,8 @@ def publish(*extra, env_token=mock_graph.TOKEN, history_text=None, post_status=N
         hist = Path(tmp) / "history.jsonl"
         hist.write_text(history_text if history_text is not None else
                         (ROOT / HISTORY).read_text(encoding="utf-8"), encoding="utf-8")
-        post_dir = Path(tmp) / "posts" / "2026-11-30"
-        shutil.copytree(ROOT / "tests/validate/2026-11-30", post_dir)
+        post_dir = Path(tmp) / "posts" / "2026-11-30-1800"
+        shutil.copytree(ROOT / "tests/validate/2026-11-30-1800", post_dir)
         if post_status:
             pj = json.loads((post_dir / "post.json").read_text(encoding="utf-8"))
             pj["status"] = post_status
@@ -348,8 +402,8 @@ check("dry-run: показано POST /media, GET status, POST /media_publish, G
       all(s in out for s in ["POST https://graph.facebook.com/v27.0/", "/<IG_USER_ID>/media\n", "status_code",
                               "/<IG_USER_ID>/media_publish", "permalink"]), out)
 check("dry-run: обидва слайди з raw.githubusercontent.com/<owner>/<repo>/<sha>",
-      "https://raw.githubusercontent.com/owner/repo/abc123/posts/2026-11-30/card.jpg" in out
-      and "https://raw.githubusercontent.com/owner/repo/abc123/posts/2026-11-30/about.jpg" in out, out)
+      "https://raw.githubusercontent.com/owner/repo/abc123/posts/2026-11-30-1800/card.jpg" in out
+      and "https://raw.githubusercontent.com/owner/repo/abc123/posts/2026-11-30-1800/about.jpg" in out, out)
 check("dry-run: карусель: 2 дочірні контейнери з alt_text, батьківський з caption",
       out.count('"is_carousel_item": true') == 2 and '"media_type": "CAROUSEL"' in out
       and '"children": "<child_1>,<child_2>"' in out and out.count('"alt_text"') == 2
@@ -370,7 +424,7 @@ check("  history: додано запис published з media_id і permalink",
       rec.get("status") == "published" and rec.get("media_id") == "M1"
       and rec.get("permalink") == "https://www.instagram.com/p/TESTPOST/", added)
 check("  history: дата, рубрика, тема, ключові слова, джерела, час, CAROUSEL",
-      rec.get("date") == "2026-11-30" and rec.get("rubric") == "history_records" and rec.get("topic")
+      rec.get("date") == "2026-11-30" and rec.get("slot") == "1800" and rec.get("rubric") == "history_records" and rec.get("topic")
       and rec.get("keywords") and len(rec.get("sources", [])) == 2 and rec.get("published_at")
       and rec.get("media_type") == "CAROUSEL", added)
 check("  мок отримав 2 дочірні контейнери і карусель", stats().get("ok:child") == 2, str(stats()))
@@ -478,8 +532,16 @@ if yaml:
     on = daily.get("on", daily.get(True))
     job = daily["jobs"]["publish"]
     steps = {s.get("name"): s for s in job["steps"]}
-    check("daily-post: cron 43 15 * * * і workflow_dispatch dry_run=true",
-          on["schedule"][0]["cron"] == "43 15 * * *" and on["workflow_dispatch"]["inputs"]["dry_run"]["default"] is True)
+    crons = sorted(c["cron"] for c in on["schedule"])
+    check("daily-post: cron на 09:00 і 18:00 Києва взимку й улітку (06/07 і 15/16 UTC)",
+          crons == ["0 15,16 * * *", "0 6,7 * * *"], str(crons))
+    inputs = on["workflow_dispatch"]["inputs"]
+    check("daily-post: ручний запуск dry_run=true і вибір слоту auto/0900/1800",
+          inputs["dry_run"]["default"] is True and inputs["slot"]["options"] == ["auto", "0900", "1800"]
+          and inputs["slot"]["default"] == "auto")
+    check("daily-post: слот за часом Києва (check_queue --now), поза вікном нічого не робить",
+          "--now" in steps["Check queue"]["run"] and "due != 'true'" in steps["Not a posting time"]["if"]
+          and "due == 'true'" in steps["Queue is empty"]["if"])
     check("daily-post: concurrency daily-post, timeout 10, contents+issues write",
           daily["concurrency"]["group"] == "daily-post" and job["timeout-minutes"] == 10
           and daily["permissions"] == {"contents": "write", "issues": "write"})

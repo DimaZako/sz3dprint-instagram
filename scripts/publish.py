@@ -1,7 +1,7 @@
 """Publish a prepared post to Instagram (Instagram API with Unified login, graph.facebook.com).
 
 Usage:
-  python scripts/publish.py posts/<YYYY-MM-DD>/post.json [--dry-run | --container-only]
+  python scripts/publish.py posts/<YYYY-MM-DD>-<slot>/post.json [--dry-run | --container-only]
          [--image-url URL] [--repo owner/name] [--sha COMMIT]
 
 Secrets come only from the environment: IG_ACCESS_TOKEN, IG_USER_ID.
@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from history import HISTORY_PATH, ScriptError, load_history, load_settings, published  # noqa: E402
+from history import HISTORY_PATH, ScriptError, load_history, load_settings, post_id, published  # noqa: E402
 from studio import StudioError, about_alt_text, load_studio  # noqa: E402
 
 HTTP_TIMEOUT = 30
@@ -112,7 +112,7 @@ def api_error(r: requests.Response) -> str:
 SLIDES = ("card.jpg", "about.jpg")  # carousel order
 
 
-def build_image_urls(args, date: str) -> list[str]:
+def build_image_urls(args, folder: str) -> list[str]:
     """URLs of the carousel slides: fact card, then "About us"."""
     if args.image_url:
         about = args.about_url or (args.image_url[: -len("card.jpg")] + "about.jpg"
@@ -124,7 +124,7 @@ def build_image_urls(args, date: str) -> list[str]:
     sha = args.sha or os.environ.get("GITHUB_SHA", "")
     if not repo or not sha:
         raise ScriptError("Немає --repo/--sha (або GITHUB_REPOSITORY/GITHUB_SHA). Передайте їх або --image-url.")
-    return [f"https://raw.githubusercontent.com/{repo}/{sha}/posts/{date}/{name}" for name in SLIDES]
+    return [f"https://raw.githubusercontent.com/{repo}/{sha}/posts/{folder}/{name}" for name in SLIDES]
 
 
 def check_image_url(url: str, pause: float) -> None:
@@ -199,17 +199,20 @@ def run(args) -> int:
         post = json.loads(post_path.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError) as e:
         raise ScriptError(f"Не вдалося прочитати {post_path}: {e}")
-    for key in ("date", "caption", "alt_text", "rubric", "topic"):
+    for key in ("date", "slot", "caption", "alt_text", "rubric", "topic"):
         if not isinstance(post.get(key), str) or not post[key].strip():
             raise ScriptError(f"У post.json немає поля «{key}». Спершу запустіть validate_post.py.")
-    date = post["date"]
+    date, slot = post["date"], post["slot"]
+    pid = post_id(date, slot)
+    if post_path.parent.name != pid:
+        raise ScriptError(f"post.json ({pid}) лежить не у своїй папці ({post_path.parent.name}).")
 
     history_path = Path(args.history)
     if post.get("status") == "published":
-        log(f"Пост на {date} уже має status published у post.json. Нічого не роблю.")
+        log(f"Пост {pid} уже має status published у post.json. Нічого не роблю.")
         return 0
-    if any(e["date"] == date for e in published(load_history(history_path))):
-        log(f"Пост на {date} уже опубліковано (є в {history_path.name}). Нічого не роблю.")
+    if any((e["date"], e["slot"]) == (date, slot) for e in published(load_history(history_path))):
+        log(f"Пост {pid} уже опубліковано (є в {history_path.name}). Нічого не роблю.")
         return 0
     if post.get("status") != "ready":
         raise ScriptError(f"post.json має status «{post.get('status')}», а публікуються лише пости зі status ready.")
@@ -230,13 +233,13 @@ def run(args) -> int:
 
     mode = "DRY-RUN (нічого не надсилається)" if args.dry_run else \
         "CONTAINER-ONLY (без публікації)" if args.container_only else "ПУБЛІКАЦІЯ"
-    log(f"Режим: {mode}. Пост: {date}, рубрика {post['rubric']}, тема «{post['topic']}».")
+    log(f"Режим: {mode}. Пост: {pid}, рубрика {post['rubric']}, тема «{post['topic']}».")
 
     try:
         about_alt = about_alt_text(load_studio())
     except StudioError as e:
         raise ScriptError(str(e))
-    image_urls = build_image_urls(args, date)
+    image_urls = build_image_urls(args, pid)
     for url in image_urls:
         if args.dry_run:
             log(f"[dry-run] перевірка image_url: GET {url} (очікую 200 і image/jpeg, до {URL_CHECK_ATTEMPTS} спроб)")
@@ -277,6 +280,7 @@ def run(args) -> int:
 
     record = {
         "date": date,
+        "slot": slot,
         "status": "published",
         "rubric": post["rubric"],
         "topic": post["topic"],

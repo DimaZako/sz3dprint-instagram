@@ -1,5 +1,13 @@
-# Publishes the queued post for today (Kyiv date) from posts/<date>/.
-# Posts are prepared locally once a week with /weekly-batch; no Claude runs here.
+# Publishes queued posts twice a day: at 09:00 and 18:00 Kyiv time, from
+# posts/<date>-0900/ and posts/<date>-1800/. Posts are prepared locally once a
+# week with /weekly-batch; no Claude runs here.
+#
+# GitHub cron runs in UTC and Kyiv switches between UTC+2 (winter) and UTC+3
+# (summer), so each slot has two cron runs. check_queue.py --now publishes only
+# when the Kyiv time is within 2 hours after the slot time; the other run exits
+# quietly. In summer the second run also serves as a retry (an already published
+# post is skipped). GitHub may start scheduled runs a few minutes late.
+#
 # Secrets used: IG_ACCESS_TOKEN, IG_USER_ID (publish step only).
 # Repo variable PUBLISH_ENABLED must be 'true' for real publishing.
 
@@ -7,13 +15,19 @@ name: Daily post
 
 on:
   schedule:
-    - cron: "43 15 * * *"   # 15:43 UTC = 17:43 Kyiv in winter (18:43 in summer)
+    - cron: "0 6,7 * * *"     # 09:00 Kyiv: 06:00 UTC in summer, 07:00 UTC in winter
+    - cron: "0 15,16 * * *"   # 18:00 Kyiv: 15:00 UTC in summer, 16:00 UTC in winter
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Dry run: лише показати запити, нічого не публікувати"
         type: boolean
         default: true
+      slot:
+        description: "Слот на сьогодні (auto = за поточним часом Києва)"
+        type: choice
+        options: [auto, "0900", "1800"]
+        default: auto
 
 concurrency:
   group: daily-post
@@ -40,31 +54,39 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Date in Kyiv
-        id: date
-        run: echo "date=$(TZ=Europe/Kyiv date +%F)" >> "$GITHUB_OUTPUT"
-
       - name: Check queue
         id: queue
-        run: python scripts/check_queue.py --date "${{ steps.date.outputs.date }}" --github-output
+        env:
+          SLOT_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot || 'auto' }}
+        run: |
+          if [ "$SLOT_INPUT" = "auto" ]; then
+            python scripts/check_queue.py --now --github-output
+          else
+            python scripts/check_queue.py --date today --slot "$SLOT_INPUT" --github-output
+          fi
+
+      - name: Not a posting time
+        if: steps.queue.outputs.due != 'true'
+        run: echo "::notice::Зараз не час публікації за Києвом (09:00 або 18:00), нічого не роблю."
 
       - name: Queue is empty
-        if: steps.queue.outputs.exists != 'true'
+        if: steps.queue.outputs.due == 'true' && steps.queue.outputs.exists != 'true'
         run: |
-          echo "::error::Черга постів порожня, запусти /weekly-batch (немає posts/${{ steps.date.outputs.date }}/post.json)"
+          echo "::error::Черга постів порожня, запусти /weekly-batch (немає posts/${{ steps.queue.outputs.post_id }}/post.json)"
           exit 1
 
       - name: Already published
         if: steps.queue.outputs.status == 'published'
-        run: echo "::notice::Пост на ${{ steps.date.outputs.date }} уже опубліковано, нічого не роблю."
+        run: echo "::notice::Пост ${{ steps.queue.outputs.post_id }} уже опубліковано, нічого не роблю."
 
       - name: Decide mode
         id: mode
-        if: steps.queue.outputs.status != 'published'
+        if: steps.queue.outputs.due == 'true' && steps.queue.outputs.exists == 'true' && steps.queue.outputs.status != 'published'
         env:
           DRY_RUN_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
         run: |
+          echo "act=true" >> "$GITHUB_OUTPUT"
           if [ "$PUBLISH_ENABLED" = "true" ] && [ "$DRY_RUN_INPUT" != "true" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
             echo "Режим: ПУБЛІКАЦІЯ"
@@ -74,32 +96,32 @@ jobs:
           fi
 
       - name: Validate post
-        if: steps.queue.outputs.status != 'published'
-        run: python scripts/validate_post.py "posts/${{ steps.date.outputs.date }}/post.json"
+        if: steps.mode.outputs.act == 'true'
+        run: python scripts/validate_post.py "posts/${{ steps.queue.outputs.post_id }}/post.json"
 
       - name: Publish (dry run)
-        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish != 'true'
+        if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish != 'true'
         run: >
-          python scripts/publish.py "posts/${{ steps.date.outputs.date }}/post.json" --dry-run
+          python scripts/publish.py "posts/${{ steps.queue.outputs.post_id }}/post.json" --dry-run
           --repo "${{ github.repository }}" --sha "${{ github.sha }}"
 
       - name: Publish to Instagram
-        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true'
+        if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish == 'true'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: >
-          python scripts/publish.py "posts/${{ steps.date.outputs.date }}/post.json"
+          python scripts/publish.py "posts/${{ steps.queue.outputs.post_id }}/post.json"
           --repo "${{ github.repository }}" --sha "${{ github.sha }}"
 
       - name: Commit status and history
-        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true'
+        if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish == 'true'
         run: |
-          DATE="${{ steps.date.outputs.date }}"
+          POST_ID="${{ steps.queue.outputs.post_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.jsonl "posts/$DATE/post.json"
-          git commit -m "Опубліковано пост $DATE"
+          git add data/history.jsonl "posts/$POST_ID/post.json"
+          git commit -m "Опубліковано пост $POST_ID"
           for i in 1 2 3; do
             if git pull --rebase && git push; then exit 0; fi
             echo "Push не вдався (спроба $i), повторюю..."; sleep 5
@@ -108,15 +130,15 @@ jobs:
           exit 1
 
       - name: Warn when queue runs low
-        if: steps.queue.outputs.status != 'published' && steps.mode.outputs.publish == 'true' && fromJSON(steps.queue.outputs.remaining) <= 2
+        if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish == 'true' && fromJSON(steps.queue.outputs.remaining) <= 2
         env:
           GH_TOKEN: ${{ github.token }}
           REMAINING: ${{ steps.queue.outputs.remaining }}
-          LAST_DATE: ${{ steps.queue.outputs.last_date }}
+          LAST: ${{ steps.queue.outputs.last }}
           OWNER: ${{ github.repository_owner }}
         run: |
           TITLE="Черга постів закінчується"
-          BODY="@$OWNER у черзі лишилось постів: $REMAINING (останній: ${LAST_DATE:-немає}). Запусти /weekly-batch і запуш нову чергу."
+          BODY="@$OWNER у черзі лишилось постів: $REMAINING (останній: ${LAST:-немає}). Запусти /weekly-batch і запуш нову чергу."
           NUMBER=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$NUMBER" ]; then
             gh issue comment "$NUMBER" --body "$BODY"

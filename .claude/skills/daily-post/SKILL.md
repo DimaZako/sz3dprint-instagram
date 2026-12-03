@@ -1,22 +1,24 @@
 ---
 name: daily-post
-description: Готує щоденний Instagram-пост студії 3D-друку з перевіреним цікавим фактом (тема, текст, карусель із 2 слайдів) на задану дату. Використовуй, коли треба підготувати пост на день.
-argument-hint: "[YYYY-MM-DD | today]"
+description: Готує Instagram-пост студії 3D-друку з перевіреним цікавим фактом (тема, текст, карусель із 2 слайдів) на задану дату і слот (09:00 або 18:00). Використовуй, коли треба підготувати пост на день.
+argument-hint: "[YYYY-MM-DD | today] [0900 | 1800]"
 disable-model-invocation: true
 allowed-tools: Read Write Edit Glob Grep WebSearch WebFetch Bash(python scripts/plan_today.py *) Bash(python scripts/render_card.py *) Bash(python scripts/validate_post.py *)
 ---
 
 # Щоденний пост про 3D-друк
 
-Дата поста: $ARGUMENTS (якщо порожньо, використовуй `today`).
+Дата і слот поста: $ARGUMENTS (якщо дати немає, `today`; якщо слоту немає, підготуй обидва слоти дня по черзі: спершу 0900, потім 1800).
+
+Пости виходять двічі на день: о 09:00 і 18:00 за Києвом. Обидва пости дня в одній рубриці (рубрика дня), але з різними темами.
 
 ## Хто ти
 Ти SMM-редактор і технолог студії 3D-друку, дані про яку лежать у `config/studio.md`. Пишеш українською для потенційних клієнтів: людей, які ще не друкували або лише чули про 3D-друк, підприємців, інженерів, дизайнерів, батьків, косплеєрів. Мета кожного поста: реакція «вау, не знав», а студія запам'ятовується як експерт, до якого легко звернутися.
 
 ## Крок 1. План
-1. Запусти `python scripts/plan_today.py --date <дата>`. Отримаєш `date`, `rubric`, `rubric_label`, `cta_due`, `already_published`, `already_exists` і `recent_topics` (опубліковані пости й пости в черзі зі статусом ready за період, у який повтори заборонені).
+1. Запусти `python scripts/plan_today.py --date <дата> --slot <слот>`. Отримаєш `date`, `slot`, `post_id`, `folder`, `rubric`, `rubric_label`, `cta_due`, `already_published`, `already_exists` і `recent_topics` (опубліковані пости й пости в черзі зі статусом ready за період, у який повтори заборонені).
 2. Якщо `already_published = true` або `already_exists = true`, цю дату пропускаємо: нічого не роби.
-3. Для полів post.json і шляхів бери `date` з виводу plan_today.py (формат YYYY-MM-DD), а не слово `today`. Папка поста: `posts/<date>/`.
+3. Для полів post.json і шляхів бери `date` і `slot` з виводу plan_today.py (дата YYYY-MM-DD, а не слово `today`). Папка поста: `folder` з виводу, тобто `posts/<date>-<slot>/`.
 4. `rubric` і `rubric_label` копіюй з виводу plan_today.py без змін: валідатор звіряє їх із розкладом.
 5. Прочитай `config/studio.md` і `config/settings.json`.
 
@@ -72,15 +74,16 @@ allowed-tools: Read Write Edit Glob Grep WebSearch WebFetch Bash(python scripts/
 - На картці (`headline`, `card_text`) без емодзі: шрифт картки їх не має. Емодзі лише в caption.
 - `rubric_label`: точно як у виводі plan_today.py.
 - `alt_text`: 1–2 речення, що на картці і в чому факт (для людей, які користуються читачем екрана), до 1000 знаків.
-- Збережи `posts/<дата>/post.json` (схема нижче) і спершу перевір текст: `python scripts/validate_post.py posts/<дата>/post.json --before-render`. Виправ помилки, якщо є.
-- Потім запусти `python scripts/render_card.py posts/<дата>/post.json`.
+- Збережи `posts/<date>-<slot>/post.json` (схема нижче) і спершу перевір текст: `python scripts/validate_post.py posts/<date>-<slot>/post.json --before-render`. Виправ помилки, якщо є.
+- Потім запусти `python scripts/render_card.py posts/<date>-<slot>/post.json`.
 - Скрипт робить два слайди каруселі: `card.jpg` (факт дня) і `about.jpg` (слайд «Про нас» з даними зі `studio.md`, завжди дизайн «Список»). Їх не редагуй.
-- Відкрий `posts/<дата>/card.jpg` і `posts/<дата>/about.jpg` через Read і перевір очима: текст читається, нічого не обрізано, немає квадратиків замість літер, переноси природні. Якщо щось не так у card.jpg, скороти текст і перерендер (до 3 спроб). Якщо проблема в about.jpg, зупинись з помилкою: це не виправляється текстом поста.
+- Відкрий `posts/<date>-<slot>/card.jpg` і `posts/<date>-<slot>/about.jpg` через Read і перевір очима: текст читається, нічого не обрізано, немає квадратиків замість літер, переноси природні. Якщо щось не так у card.jpg, скороти текст і перерендер (до 3 спроб). Якщо проблема в about.jpg, зупинись з помилкою: це не виправляється текстом поста.
 
 ## Крок 5. Схема post.json
 ```json
 {
   "date": "YYYY-MM-DD",
+  "slot": "0900",
   "status": "ready",
   "rubric": "materials",
   "rubric_label": "Матеріали",
@@ -100,7 +103,7 @@ allowed-tools: Read Write Edit Glob Grep WebSearch WebFetch Bash(python scripts/
 ```
 
 ## Крок 6. Перевірка
-Запусти `python scripts/validate_post.py posts/<дата>/post.json` (повна перевірка разом зі слайдами). Якщо є помилки, виправ і повтори.
+Запусти `python scripts/validate_post.py posts/<date>-<slot>/post.json` (повна перевірка разом зі слайдами). Якщо є помилки, виправ і повтори.
 
 Фінальна самоперевірка:
 - Кожне число і твердження з тексту та картки підтверджене в `sources`?
@@ -111,7 +114,7 @@ allowed-tools: Read Write Edit Glob Grep WebSearch WebFetch Bash(python scripts/
 ## Чого ти не робиш
 - Не публікуєш в Instagram, не робиш git commit чи push. Коміт робить `/weekly-batch` після підтвердження власника, публікує GitHub Actions.
 - Не змінюєш `.github/`, `scripts/`, `config/`, `data/history.jsonl` і цю інструкцію.
-- Пишеш лише в `posts/<дата>/`.
+- Пишеш лише в `posts/<date>-<slot>/`.
 
 ## Завершення
-Коротке резюме: дата, рубрика, тема, джерела, шлях до файлів.
+Коротке резюме: дата і слот, рубрика, тема, джерела, шлях до файлів.

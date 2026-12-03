@@ -4,22 +4,23 @@
 факт про 3D-друк, текст українською, карусель із 2 слайдів. Аудиторія: потенційні клієнти.
 
 ## Щотижня (локально, в Claude Code)
-1. `/weekly-batch` (або `/weekly-batch 10`): git pull, пости на наступні N днів без поста.
+1. `/weekly-batch` (або `/weekly-batch 10`): git pull, пости у вільні слоти наступних N днів
+   (2 на день: 09:00 і 18:00 за Києвом, обидва в рубриці дня, різні теми).
 2. Відкрити `posts/preview.html` у браузері: обидва слайди і повний caption.
-3. Правки: caption прямо в `posts/<дата>/post.json`; якщо змінено headline/card_text,
-   `python scripts/render_card.py posts/<дата>/post.json`, потім `python scripts/preview.py`.
+3. Правки: caption прямо в `posts/<дата>-<слот>/post.json`; якщо змінено headline/card_text,
+   `python scripts/render_card.py posts/<дата>-<слот>/post.json`, потім `python scripts/preview.py`.
 4. Відповісти «так»: Claude перевіряє пости, комітить `posts/` і пушить.
 
 ## Щодня (GitHub Actions, без Claude)
-`daily-post.yml` о 15:43 UTC публікує `posts/<дата за Києвом>/` (status ready → published,
-запис у `data/history.jsonl`). Порожня черга = червоний workflow; лишилось ≤2 постів = issue.
+`daily-post.yml` о 09:00 і 18:00 за Києвом (по 2 cron на слот через літній час) публікує
+`posts/<дата>-0900/` і `-1800/` (status ready → published, запис у `data/history.jsonl`). Порожня черга = червоний workflow; лишилось ≤2 постів = issue.
 `check-token.yml` щонеділі перевіряє маркер (Unified login, не спливає), при збої issue.
 API: graph.facebook.com. Публікація лише при PUBLISH_ENABLED=true.
 
 ## Де що лежить
 - `.claude/skills/`: `weekly-batch` (пачка) і `daily-post` (кроки для однієї дати)
 - `config/`: `studio.md` (факти про студію), `brand.json`, `settings.json` (рубрики, CTA, API)
-- `posts/<дата>/`: post.json, card.jpg, about.jpg; `data/history.jsonl`: опубліковане
+- `posts/<дата>-<слот>/`: post.json, card.jpg, about.jpg; `data/history.jsonl`: опубліковане
 - `scripts/`: plan_today, next_dates, render_card, validate_post, preview, publish,
   check_queue, check_token; тести: `python tests/run_tests.py`
 

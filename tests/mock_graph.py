@@ -17,7 +17,7 @@ from pathlib import Path
 
 TOKEN = "TEST_TOKEN_abc123"
 USER_ID = "17841400000000001"
-CARD = Path(__file__).resolve().parent / "validate" / "2026-11-30" / "card.jpg"
+CARD = Path(__file__).resolve().parent / "validate" / "2026-11-30-1800" / "card.jpg"
 
 stats = Counter()
 lock = threading.Lock()

@@ -1,0 +1,58 @@
+# Weekly read-only check that the Instagram token still works.
+# The token (Unified login, System User) never expires, so nothing is refreshed;
+# if the check fails, an issue "Маркер Instagram не працює" is opened or updated.
+# Secrets used: IG_ACCESS_TOKEN, IG_USER_ID.
+
+name: Check Instagram token
+
+on:
+  schedule:
+    - cron: "17 6 * * 0"   # Sundays 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: check-token
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check token
+        id: check
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python scripts/check_token.py
+
+      - name: Open issue if the token is broken
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Маркер Instagram не працює"
+          BODY="@$OWNER щотижнева перевірка маркера не пройшла: $RUN_URL. Згенеруйте новий маркер у панелі Meta (Instagram API → Unified login) і оновіть секрет IG_ACCESS_TOKEN, інакше пости не публікуватимуться."
+          NUMBER=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

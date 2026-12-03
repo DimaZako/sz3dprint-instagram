@@ -1,4 +1,4 @@
-"""Publish a prepared post to Instagram (Instagram API with Instagram Login).
+"""Publish a prepared post to Instagram (Instagram API with Unified login, graph.facebook.com).
 
 Usage:
   python scripts/publish.py posts/<YYYY-MM-DD>/post.json [--dry-run | --container-only]

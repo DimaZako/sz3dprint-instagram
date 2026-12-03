@@ -294,7 +294,7 @@ with tempfile.TemporaryDirectory() as tmp:
 gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
 check("posts/preview.html у .gitignore", "posts/preview.html" in gi.split())
 
-# ---------- publish.py (dry-run + local mock of graph.instagram.com) ----------
+# ---------- publish.py (dry-run + local mock of the Graph API) ----------
 print("== publish.py")
 import os  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests"))
@@ -345,7 +345,7 @@ def no_secrets(out):
 code, out, changed, _ = publish("--dry-run", "--repo", "owner/repo", "--sha", "abc123")
 check("dry-run: код 0, history і post.json не змінено", code == 0 and not changed and LAST_POST.get("status") == "ready", out)
 check("dry-run: показано POST /media, GET status, POST /media_publish, GET permalink",
-      all(s in out for s in ["POST https://graph.instagram.com/v27.0/", "/<IG_USER_ID>/media\n", "status_code",
+      all(s in out for s in ["POST https://graph.facebook.com/v27.0/", "/<IG_USER_ID>/media\n", "status_code",
                               "/<IG_USER_ID>/media_publish", "permalink"]), out)
 check("dry-run: обидва слайди з raw.githubusercontent.com/<owner>/<repo>/<sha>",
       "https://raw.githubusercontent.com/owner/repo/abc123/posts/2026-11-30/card.jpg" in out
@@ -434,39 +434,33 @@ check("--api-base не на localhost -> відмова", code == 1 and "localho
 code, out, _, _ = publish("--image-url", img, env_token="")
 check("без IG_ACCESS_TOKEN -> помилка", code == 1 and "IG_ACCESS_TOKEN" in out, out)
 
-# ---------- refresh_token.py ----------
-print("== refresh_token.py")
+# ---------- check_token.py ----------
+print("== check_token.py")
 
 
-def refresh(token=mock_graph.TOKEN, gh_exit="0", gh_token="gh_pat_test", actions=False):
-    with tempfile.TemporaryDirectory() as tmp:
-        out_file = Path(tmp) / "gh.json"
-        env = {**os.environ, "IG_ACCESS_TOKEN": token, "GH_TOKEN": gh_token, "GITHUB_REPOSITORY": "owner/repo",
-               "FAKE_GH_OUT": str(out_file), "FAKE_GH_EXIT": gh_exit, "GITHUB_ACTIONS": "true" if actions else ""}
-        r = subprocess.run([PY, "scripts/refresh_token.py", "--api-base", base, "--gh-script", "tests/fake_gh.py"],
-                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env)
-        gh = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else None
-        return r.returncode, r.stdout + r.stderr, gh
+def check_tok(scenario="ok", token=mock_graph.TOKEN, user_id=mock_graph.USER_ID):
+    env = {**os.environ, "IG_ACCESS_TOKEN": token, "IG_USER_ID": user_id}
+    r = subprocess.run([PY, "scripts/check_token.py", "--api-base", f"{base}/{scenario}", "--retry-pause", "0.01"],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env)
+    return r.returncode, r.stdout + r.stderr
 
 
-code, out, gh = refresh()
-check("refresh: код 0, новий токен передано в gh secret set через stdin",
-      code == 0 and gh and gh["args"] == ["secret", "set", "IG_ACCESS_TOKEN", "--repo", "owner/repo"]
-      and gh["stdin"] == mock_graph.NEW_TOKEN and gh["gh_token_set"], out + str(gh))
-check("  ні старий, ні новий токен не виводяться", mock_graph.TOKEN not in out and mock_graph.NEW_TOKEN not in out, out)
-check("  повідомлення про строк дії (60 дн.)", "60 дн" in out, out)
-code, out, gh = refresh(actions=True)
-lines_with_new = [ln for ln in out.splitlines() if mock_graph.NEW_TOKEN in ln]
-check("  у GitHub Actions: ::add-mask:: першим рядком, більше ніде токена немає",
-      code == 0 and out.splitlines()[0] == f"::add-mask::{mock_graph.NEW_TOKEN}" and len(lines_with_new) == 1, out)
-s_before = stats().get("refresh", 0)
-code, out, gh = refresh(token="BAD_TOKEN_qqq")
-check("refresh з поганим токеном -> 4xx без повтору, gh не викликано, токен не виведено",
-      code == 1 and gh is None and "BAD_TOKEN_qqq" not in out and stats().get("refresh") == s_before + 1, out)
-code, out, gh = refresh(gh_exit="1")
-check("gh secret set упав -> код 1 і пояснення", code == 1 and "gh secret set" in out and mock_graph.NEW_TOKEN not in out, out)
-code, out, gh = refresh(gh_token="")
-check("без GH_TOKEN (GH_PAT_SECRETS) -> помилка до запиту", code == 1 and "GH_PAT_SECRETS" in out and gh is None, out)
+code, out = check_tok()
+check("check_token: маркер робочий -> код 0, видно @sz.3dprint", code == 0 and "@sz.3dprint" in out, out)
+check("  токен і IG_USER_ID не виводяться", no_secrets(out), out)
+code, out = check_tok(token="BAD_TOKEN_qqq")
+check("поганий маркер -> код 1 (HTTP 401), без повтору, токен не виведено",
+      code == 1 and "HTTP 401" in out and "BAD_TOKEN_qqq" not in out and "IG_ACCESS_TOKEN" in out, out)
+code, out = check_tok(scenario="err5xx")
+check("5xx -> повтор і успіх", code == 0 and stats().get("err5xx:me") == 2, out)
+code, out = check_tok(scenario="otherid")
+check("інший акаунт у відповіді -> помилка", code == 1 and "інший акаунт" in out, out)
+code, out = check_tok(token="")
+check("без IG_ACCESS_TOKEN -> помилка", code == 1 and "IG_ACCESS_TOKEN" in out, out)
+r = subprocess.run([PY, "scripts/check_token.py", "--api-base", "https://evil.example.com"], cwd=ROOT,
+                   capture_output=True, text=True, encoding="utf-8",
+                   env={**os.environ, "IG_ACCESS_TOKEN": "x", "IG_USER_ID": "1"})
+check("--api-base не на localhost -> відмова", r.returncode == 1 and "localhost" in r.stderr, r.stderr)
 
 server.shutdown()
 
@@ -480,7 +474,7 @@ except ImportError:
 if yaml:
     wf_dir = ROOT / ".github" / "workflows"
     daily = yaml.safe_load((wf_dir / "daily-post.yml").read_text(encoding="utf-8"))
-    refresh_wf = yaml.safe_load((wf_dir / "refresh-token.yml").read_text(encoding="utf-8"))
+    check_wf = yaml.safe_load((wf_dir / "check-token.yml").read_text(encoding="utf-8"))
     on = daily.get("on", daily.get(True))
     job = daily["jobs"]["publish"]
     steps = {s.get("name"): s for s in job["steps"]}
@@ -489,10 +483,10 @@ if yaml:
     check("daily-post: concurrency daily-post, timeout 10, contents+issues write",
           daily["concurrency"]["group"] == "daily-post" and job["timeout-minutes"] == 10
           and daily["permissions"] == {"contents": "write", "issues": "write"})
-    text = (wf_dir / "daily-post.yml").read_text(encoding="utf-8") + (wf_dir / "refresh-token.yml").read_text(encoding="utf-8")
+    text = (wf_dir / "daily-post.yml").read_text(encoding="utf-8") + (wf_dir / "check-token.yml").read_text(encoding="utf-8")
     used = set(__import__("re").findall(r"secrets\.(\w+)", text))
-    check("секрети лише IG_ACCESS_TOKEN, IG_USER_ID, GH_PAT_SECRETS; Claude не використовується",
-          used == {"IG_ACCESS_TOKEN", "IG_USER_ID", "GH_PAT_SECRETS"}
+    check("секрети лише IG_ACCESS_TOKEN і IG_USER_ID; Claude не використовується",
+          used == {"IG_ACCESS_TOKEN", "IG_USER_ID"}
           and not any(s in text.lower() for s in ("anthropic", "claude-code-action", "claude_code_oauth", "id-token")),
           str(used))
     ig_steps = [n for n, s in steps.items() if "IG_ACCESS_TOKEN" in json.dumps(s)]
@@ -510,11 +504,18 @@ if yaml:
     check("issue «Черга постів закінчується» при ≤2 постах, з GITHUB_TOKEN, створити або оновити",
           "<= 2" in low["if"] and low["env"]["GH_TOKEN"] == "${{ github.token }}"
           and "gh issue create" in low["run"] and "gh issue comment" in low["run"])
-    ron = refresh_wf.get("on", refresh_wf.get(True))
-    rstep = refresh_wf["jobs"]["refresh"]["steps"][-1]
-    check("refresh-token: щонеділі (cron ... * * 0) і вручну, GH_TOKEN = GH_PAT_SECRETS",
-          ron["schedule"][0]["cron"].endswith("* * 0") and "workflow_dispatch" in ron
-          and rstep["env"]["GH_TOKEN"] == "${{ secrets.GH_PAT_SECRETS }}")
+    con = check_wf.get("on", check_wf.get(True))
+    csteps = {st.get("name"): st for st in check_wf["jobs"]["check"]["steps"]}
+    check("check-token: щонеділі (cron ... * * 0) і вручну, issues: write",
+          con["schedule"][0]["cron"].endswith("* * 0") and "workflow_dispatch" in con
+          and check_wf["permissions"].get("issues") == "write")
+    check("check-token: IG-секрети лише в кроці перевірки; при збої issue з GITHUB_TOKEN",
+          "secrets.IG_ACCESS_TOKEN" in json.dumps(csteps["Check token"])
+          and "secrets." not in json.dumps(csteps["Open issue if the token is broken"])
+          and "failure()" in csteps["Open issue if the token is broken"]["if"]
+          and csteps["Open issue if the token is broken"]["env"]["GH_TOKEN"] == "${{ github.token }}")
+    check("refresh-token.yml і refresh_token.py прибрано",
+          not (wf_dir / "refresh-token.yml").exists() and not (ROOT / "scripts/refresh_token.py").exists())
 
 print()
 print("УСІ ТЕСТИ ПРОЙШЛИ" if not failures else f"НЕ ПРОЙШЛО: {failures}")

@@ -1,4 +1,4 @@
-"""Local fake of graph.instagram.com for publish.py tests. Never talks to the internet.
+"""Local fake of the Instagram Graph API (graph.facebook.com) for publish.py tests. Never talks to the internet.
 
 URL layout: http://127.0.0.1:<port>/<scenario>/... where scenario picks the behaviour:
   ok        normal flow (container IN_PROGRESS once, then FINISHED)
@@ -16,7 +16,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TOKEN = "TEST_TOKEN_abc123"
-NEW_TOKEN = "NEW_TOKEN_zzz789"
 USER_ID = "17841400000000001"
 CARD = Path(__file__).resolve().parent / "validate" / "2026-11-30" / "card.jpg"
 
@@ -52,14 +51,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, body=CARD.read_bytes(), ctype="image/jpeg")
             return self.send(404, body=b"not found", ctype="text/plain")
 
-        if path == "refresh_access_token":
-            from urllib.parse import parse_qs, urlparse
-            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
-            self.count("refresh")
-            if q.get("grant_type") != "ig_refresh_token" or q.get("access_token") != TOKEN:
-                return self.send(400, {"error": {"message": "Invalid OAuth access token", "code": 190}})
-            return self.send(200, {"access_token": NEW_TOKEN, "token_type": "bearer", "expires_in": 5184000})
-
         scenario, _, rest = path.partition("/")
         if self.headers.get("Authorization") != f"Bearer {TOKEN}":
             return self.send(401, {"error": {"message": "Invalid OAuth access token", "code": 190}})
@@ -85,6 +76,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(400, {"error": {"message": "bad carousel parent", "code": 100}})
                 return self.send(200, {"id": "C1"})
             return self.send(400, {"error": {"message": "expected carousel", "code": 100}})
+        if method == "GET" and rest == USER_ID:
+            self.count(f"{scenario}:me")
+            if scenario == "err5xx" and stats[f"{scenario}:me"] == 1:
+                return self.send(500, {"error": {"message": "Temporary error", "code": 2}})
+            other = scenario == "otherid"
+            return self.send(200, {"id": "999" if other else USER_ID, "username": "sz.3dprint"})
         if method == "GET" and rest.startswith("K"):
             return self.send(200, {"status_code": "FINISHED", "id": rest})
         if method == "GET" and rest == "C1":

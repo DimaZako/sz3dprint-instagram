@@ -17,7 +17,7 @@
   },
   "repeat_window_days": 180,
   "instagram": {
-    "api_host": "graph.instagram.com",
+    "api_host": "graph.facebook.com",
     "graph_api_version": "v27.0"
   }
 }

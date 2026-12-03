@@ -13,18 +13,19 @@
 ## Щодня (GitHub Actions, без Claude)
 `daily-post.yml` о 15:43 UTC публікує `posts/<дата за Києвом>/` (status ready → published,
 запис у `data/history.jsonl`). Порожня черга = червоний workflow; лишилось ≤2 постів = issue.
-`refresh-token.yml` щонеділі оновлює IG_ACCESS_TOKEN. Публікація лише при PUBLISH_ENABLED=true.
+`check-token.yml` щонеділі перевіряє маркер (Unified login, не спливає), при збої issue.
+API: graph.facebook.com. Публікація лише при PUBLISH_ENABLED=true.
 
 ## Де що лежить
 - `.claude/skills/`: `weekly-batch` (пачка) і `daily-post` (кроки для однієї дати)
 - `config/`: `studio.md` (факти про студію), `brand.json`, `settings.json` (рубрики, CTA, API)
 - `posts/<дата>/`: post.json, card.jpg, about.jpg; `data/history.jsonl`: опубліковане
 - `scripts/`: plan_today, next_dates, render_card, validate_post, preview, publish,
-  check_queue, refresh_token; тести: `python tests/run_tests.py`
+  check_queue, check_token; тести: `python tests/run_tests.py`
 
 ## Головні правила
 - Нічого не публікувати в Instagram без прямого дозволу власника; не комітити без «так».
-- Секрети (IG_ACCESS_TOKEN, IG_USER_ID, GH_PAT_SECRETS) лише в GitHub Secrets або `.env`.
+- Секрети (IG_ACCESS_TOKEN, IG_USER_ID) лише в GitHub Secrets або `.env`.
   Ніколи не писати їх у файли, коміти, логи чи вивід.
 - Репозиторій публічний: усе, що комітиться, бачать усі.
 - Не вигадувати нічого про студію: ціни, знижки, кейси, відгуки, обладнання.

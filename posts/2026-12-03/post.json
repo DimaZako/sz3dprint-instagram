@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: PLA сам розкладається в компості і на природі",
@@ -48,5 +48,8 @@
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9572414",
       "claim": "деякі суміші PLA/PHB повністю розклалися в домашньому компостуванні приблизно за шість місяців"
     }
-  ]
+  ],
+  "media_id": "18172709224469255",
+  "permalink": "https://www.instagram.com/p/DgetWV4Dkzl/",
+  "published_at": "2026-12-03T08:32:56+00:00"
 }

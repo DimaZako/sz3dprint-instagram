@@ -12,7 +12,8 @@
 4. Відповісти «так»: Claude перевіряє пости, комітить `posts/` і пушить.
 
 ## Щодня (GitHub Actions, без Claude)
-`daily-post.yml` о 09:00 і 18:00 за Києвом (по 2 cron на слот через літній час) публікує
+`daily-post.yml` запускається двічі на годину (:17 і :47) і публікує з наздоганянням: пост 09:00
+до 18:00, пост 18:00 до півночі (GitHub запізнюється з cron). Публікує
 `posts/<дата>-0900/` і `-1800/` (status ready → published, запис у `data/history.jsonl`). Порожня черга = червоний workflow; лишилось ≤2 постів = issue.
 `check-token.yml` щонеділі перевіряє маркер (Unified login, не спливає), при збої issue.
 API: graph.facebook.com. Публікація лише при PUBLISH_ENABLED=true.

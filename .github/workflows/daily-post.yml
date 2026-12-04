@@ -2,11 +2,13 @@
 # posts/<date>-0900/ and posts/<date>-1800/. Posts are prepared locally once a
 # week with /weekly-batch; no Claude runs here.
 #
-# GitHub cron runs in UTC and Kyiv switches between UTC+2 (winter) and UTC+3
-# (summer), so each slot has two cron runs. check_queue.py --now publishes only
-# when the Kyiv time is within 2 hours after the slot time; the other run exits
-# quietly. In summer the second run also serves as a retry (an already published
-# post is skipped). GitHub may start scheduled runs a few minutes late.
+# GitHub starts scheduled runs late or drops them, especially at the top of the
+# hour (in new repos delays of many hours happen). So the workflow runs twice an
+# hour at :17 and :47 during the Kyiv day, and check_queue.py --now catches up:
+# the 09:00 post stays due until 18:00 and the 18:00 post until midnight. A post
+# goes out with the first run after its time; later runs see status published
+# and do nothing. The UTC hours 06-21 cover 09:00-24:00 Kyiv in winter (UTC+2)
+# and in summer (UTC+3).
 #
 # Secrets used: IG_ACCESS_TOKEN, IG_USER_ID (publish step only).
 # Repo variable PUBLISH_ENABLED must be 'true' for real publishing.
@@ -15,8 +17,7 @@ name: Daily post
 
 on:
   schedule:
-    - cron: "0 6,7 * * *"     # 09:00 Kyiv: 06:00 UTC in summer, 07:00 UTC in winter
-    - cron: "0 15,16 * * *"   # 18:00 Kyiv: 15:00 UTC in summer, 16:00 UTC in winter
+    - cron: "17,47 6-21 * * *"   # twice an hour, 09:00-24:00 Kyiv in winter and summer
   workflow_dispatch:
     inputs:
       dry_run:
@@ -44,6 +45,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The branch tip at run time, not the commit the run was queued for: a run
+          # that waited behind another one (concurrency) must see the status
+          # "published" that the first run pushed, or it would post a duplicate.
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -67,7 +73,12 @@ jobs:
 
       - name: Not a posting time
         if: steps.queue.outputs.due != 'true'
-        run: echo "::notice::Зараз не час публікації за Києвом (09:00 або 18:00), нічого не роблю."
+        run: echo "::notice::Зараз немає поста до публікації (ще не 09:00 за Києвом або слот без поста), нічого не роблю."
+
+      - name: Warn about missed posts
+        if: steps.queue.outputs.missed != ''
+        run: |
+          echo "::warning::Ці пости так і не вийшли (їхній час минув): ${{ steps.queue.outputs.missed }}. Опублікуйте їх вручну або видаліть з posts/."
 
       - name: Queue is empty
         if: steps.queue.outputs.due == 'true' && steps.queue.outputs.exists != 'true'
@@ -103,7 +114,7 @@ jobs:
         if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish != 'true'
         run: >
           python scripts/publish.py "posts/${{ steps.queue.outputs.post_id }}/post.json" --dry-run
-          --repo "${{ github.repository }}" --sha "${{ github.sha }}"
+          --repo "${{ github.repository }}" --sha "$(git rev-parse HEAD)"
 
       - name: Publish to Instagram
         if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish == 'true'
@@ -112,7 +123,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: >
           python scripts/publish.py "posts/${{ steps.queue.outputs.post_id }}/post.json"
-          --repo "${{ github.repository }}" --sha "${{ github.sha }}"
+          --repo "${{ github.repository }}" --sha "$(git rev-parse HEAD)"
 
       - name: Commit status and history
         if: steps.mode.outputs.act == 'true' && steps.mode.outputs.publish == 'true'

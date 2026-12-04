@@ -149,15 +149,34 @@ def now_state(when):
     return dict(line.split("=", 1) for line in out.split("\n") if "=" in line)
 
 
-for when, due, slot in [("2026-12-02T09:00", "true", "0900"), ("2026-12-02T09:07", "true", "0900"),
-                        ("2026-12-02T10:59", "true", "0900"), ("2026-12-02T08:00", "false", ""),
-                        ("2026-12-02T11:00", "false", ""), ("2026-12-02T17:00", "false", ""),
+# QUEUE has no 09:00 posts: an empty 09:00 slot is reported only for 60 minutes, the
+# 18:00 post (exists) stays due until midnight (catch-up for late GitHub runs).
+for when, due, slot in [("2026-12-02T08:59", "false", ""), ("2026-12-02T09:00", "true", "0900"),
+                        ("2026-12-02T09:07", "true", "0900"), ("2026-12-02T09:59", "true", "0900"),
+                        ("2026-12-02T10:00", "false", ""), ("2026-12-02T17:59", "false", ""),
                         ("2026-12-02T18:03", "true", "1800"), ("2026-12-02T19:59", "true", "1800"),
-                        ("2026-12-02T20:00", "false", "")]:
+                        ("2026-12-02T20:00", "true", "1800"), ("2026-12-02T23:59", "true", "1800")]:
     q = now_state(when)
     check(f"--now {when[11:]} за Києвом -> due={due} {slot}", q.get("due") == due and q.get("slot") == slot, str(q))
 q = now_state("2026-12-02T18:10")
 check("--now 18:10 02.12 -> post_id 2026-12-02-1800, exists", q.get("post_id") == "2026-12-02-1800" and q.get("exists") == "true", str(q))
+check("--now 18:10 02.12 -> missed: 2026-12-01-1800 (ready, час минув)", q.get("missed") == "2026-12-01-1800", str(q))
+q = now_state("2026-12-03T21:47")
+check("--now 21:47 03.12 -> пост 18:00 уже published, повторно не публікується",
+      q.get("due") == "true" and q.get("status") == "published", str(q))
+with tempfile.TemporaryDirectory() as tmp:
+    for name, status in (("2026-12-04-0900", "ready"), ("2026-12-04-1800", "ready")):
+        (Path(tmp) / name).mkdir()
+        (Path(tmp) / name / "post.json").write_text(json.dumps({"status": status}), encoding="utf-8")
+    def now_tmp(when):
+        code, out, err = run("scripts/check_queue.py", "--now", "--now-time", when, "--posts-dir", tmp)
+        return dict(line.split("=", 1) for line in out.split("\n") if "=" in line)
+    q = now_tmp("2026-12-04T15:47")
+    check("наздоганяння: запуск запізнився до 15:47 -> пост 09:00 усе ще публікується",
+          q.get("due") == "true" and q.get("post_id") == "2026-12-04-0900" and q.get("exists") == "true", str(q))
+    q = now_tmp("2026-12-04T18:17")
+    check("о 18:17 -> пост 18:00; неопублікований 09:00 потрапляє в missed",
+          q.get("post_id") == "2026-12-04-1800" and q.get("missed") == "2026-12-04-0900", str(q))
 _, q, _ = queue_state("2026-12-03")
 check("check_queue 03.12: status published", q.get("status") == "published" and q.get("remaining") == "0")
 _, q, _ = queue_state("2026-12-10")
@@ -533,13 +552,15 @@ if yaml:
     job = daily["jobs"]["publish"]
     steps = {s.get("name"): s for s in job["steps"]}
     crons = sorted(c["cron"] for c in on["schedule"])
-    check("daily-post: cron на 09:00 і 18:00 Києва взимку й улітку (06/07 і 15/16 UTC)",
-          crons == ["0 15,16 * * *", "0 6,7 * * *"], str(crons))
+    check("daily-post: cron двічі на годину о :17 і :47, 06-21 UTC (09:00-24:00 Києва взимку й улітку)",
+          crons == ["17,47 6-21 * * *"], str(crons))
+    check("daily-post: попередження про пропущені пости (missed)",
+          "missed" in steps["Warn about missed posts"]["if"] and "::warning::" in steps["Warn about missed posts"]["run"])
     inputs = on["workflow_dispatch"]["inputs"]
     check("daily-post: ручний запуск dry_run=true і вибір слоту auto/0900/1800",
           inputs["dry_run"]["default"] is True and inputs["slot"]["options"] == ["auto", "0900", "1800"]
           and inputs["slot"]["default"] == "auto")
-    check("daily-post: слот за часом Києва (check_queue --now), поза вікном нічого не робить",
+    check("daily-post: слот за часом Києва (check_queue --now), коли нема що публікувати, нічого не робить",
           "--now" in steps["Check queue"]["run"] and "due != 'true'" in steps["Not a posting time"]["if"]
           and "due == 'true'" in steps["Queue is empty"]["if"])
     check("daily-post: concurrency daily-post, timeout 10, contents+issues write",
@@ -558,7 +579,11 @@ if yaml:
     check("публікація лише при PUBLISH_ENABLED == 'true' і не dry_run",
           "vars.PUBLISH_ENABLED" in json.dumps(steps["Decide mode"]) and "inputs.dry_run" in json.dumps(steps["Decide mode"])
           and "steps.mode.outputs.publish == 'true'" in steps["Publish to Instagram"]["if"])
-    check("image_url через github.sha", "github.sha" in steps["Publish to Instagram"]["run"])
+    check("image_url через коміт, який реально витягнуто (git rev-parse HEAD)",
+          "git rev-parse HEAD" in steps["Publish to Instagram"]["run"]
+          and "git rev-parse HEAD" in steps["Publish (dry run)"]["run"])
+    check("checkout бере свіжу гілку (ref: github.ref_name), щоб запуск у черзі бачив published",
+          steps["Checkout"].get("with", {}).get("ref") == "${{ github.ref_name }}")
     check("коміт від github-actions[bot] з history.jsonl і post.json",
           "github-actions[bot]" in steps["Commit status and history"]["run"]
           and "data/history.jsonl" in steps["Commit status and history"]["run"])

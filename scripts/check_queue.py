@@ -2,11 +2,15 @@
 
 Usage:
   python scripts/check_queue.py --date YYYY-MM-DD|today --slot 0900|1800 [--posts-dir DIR] [--github-output]
-  python scripts/check_queue.py --now [--window-hours H] [--github-output]
+  python scripts/check_queue.py --now [--missing-grace-minutes M] [--github-output]
 
---now picks today's date and the slot whose Kyiv time window contains the current
-Kyiv time: from the slot time up to H hours later (default 2). If no window
-matches (an extra cron run of the wrong season), it prints due=false.
+--now picks today's date and the latest slot whose Kyiv time has already come
+(catch-up): the 09:00 post stays due until 18:00 and the 18:00 post until
+midnight, so a scheduled run that GitHub starts late still publishes it.
+Before the first slot of the day it prints due=false. If the post for the
+current slot does not exist, it is due only for the first M minutes after the
+slot time (default 60), so an empty queue fails one or two runs, not every run
+until the next slot.
 
 Prints key=value lines (and appends them to $GITHUB_OUTPUT with --github-output):
   due        true if a slot was selected (always true with --date/--slot)
@@ -16,6 +20,7 @@ Prints key=value lines (and appends them to $GITHUB_OUTPUT with --github-output)
   path       posts/<date>-<slot>/post.json
   remaining  ready posts after this one (what is left in the queue)
   last       the last queued post id (empty if none)
+  missed     ready posts from earlier slots that were never published (comma-separated ids)
 """
 
 from __future__ import annotations
@@ -31,14 +36,15 @@ from history import (POSTS_DIR, ScriptError, check_slot, load_queue, load_settin
                      now_in, parse_date, post_id)
 
 
-def slot_for(now: datetime, settings: dict, window_hours: float) -> str | None:
-    """The slot whose [time, time + window) contains `now` (Kyiv time), if any."""
+def slot_for(now: datetime, settings: dict) -> tuple[str, datetime] | tuple[None, None]:
+    """The latest slot of today whose Kyiv time is not after `now`, with its start time."""
+    found: tuple[str, datetime] | tuple[None, None] = (None, None)
     for slot, hhmm in sorted(settings["slots"].items()):
         h, m = map(int, hhmm.split(":"))
         start = now.replace(hour=h, minute=m, second=0, microsecond=0)
-        if start <= now < start + timedelta(hours=window_hours):
-            return slot
-    return None
+        if start <= now:
+            found = (slot, start)
+    return found
 
 
 def main() -> int:
@@ -47,7 +53,8 @@ def main() -> int:
     p.add_argument("--slot")
     p.add_argument("--now", action="store_true", help="поточний слот за часом Києва")
     p.add_argument("--now-time", help=argparse.SUPPRESS)  # tests: fixed Kyiv time, e.g. 2026-12-04T09:07
-    p.add_argument("--window-hours", type=float, default=2)
+    p.add_argument("--missing-grace-minutes", type=float, default=60,
+                   help="скільки хвилин після часу слоту повідомляти про відсутній пост")
     p.add_argument("--posts-dir", default=str(POSTS_DIR))
     p.add_argument("--github-output", action="store_true", help="дописати результат у $GITHUB_OUTPUT")
     args = p.parse_args()
@@ -55,9 +62,11 @@ def main() -> int:
     try:
         settings = load_settings()
         tz = settings.get("timezone", "Europe/Kyiv")
+        start = None
         if args.now:
             now = datetime.fromisoformat(args.now_time) if args.now_time else now_in(tz)
-            day, slot = now.date(), slot_for(now, settings, args.window_hours)
+            day = now.date()
+            slot, start = slot_for(now, settings)
         else:
             if not args.date or not args.slot:
                 raise ScriptError("Потрібно --date і --slot або --now.")
@@ -68,13 +77,20 @@ def main() -> int:
         print(f"ПОМИЛКА: {e}", file=sys.stderr)
         return 1
 
+    this = None
+    if slot is not None:
+        this = next((e for e in queue if (e["_date"], e["slot"]) == (day, slot)), None)
+        if this is None and start is not None and now - start >= timedelta(minutes=args.missing_grace_minutes):
+            slot = None  # an empty slot was already reported by the first runs after its time
+
     if slot is None:
         out = {"due": "false", "date": day.isoformat(), "slot": "", "post_id": "", "exists": "false",
-               "status": "", "path": "", "remaining": "0", "last": ""}
+               "status": "", "path": "", "remaining": "0", "last": "", "missed": ""}
     else:
         key = (day, slot)
-        this = next((e for e in queue if (e["_date"], e["slot"]) == key), None)
         later = [e for e in queue if (e["_date"], e["slot"]) > key and e.get("status") == "ready"]
+        missed = [post_id(e["date"], e["slot"]) for e in queue
+                  if (e["_date"], e["slot"]) < key and e.get("status") == "ready"]
         pid = post_id(day, slot)
         out = {
             "due": "true",
@@ -86,6 +102,7 @@ def main() -> int:
             "path": f"{posts_dir.as_posix().rstrip('/')}/{pid}/post.json",
             "remaining": str(len(later)),
             "last": post_id(later[-1]["date"], later[-1]["slot"]) if later else "",
+            "missed": ",".join(missed),
         }
     lines = [f"{k}={v}" for k, v in out.items()]
     print("\n".join(lines))

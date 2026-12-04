@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "applications",
   "rubric_label": "Де це використовують",
   "topic": "Перший 3D-друк у космосі: запчастина принтера на МКС",
@@ -51,5 +51,8 @@
       "url": "https://www.space.com/28118-3d-printed-wrench-space-station.html",
       "claim": "ключ надруковано однією деталлю з рухомими частинами, без підтримок, грудень 2014"
     }
-  ]
+  ],
+  "media_id": "17968884093234176",
+  "permalink": "https://www.instagram.com/p/DgiPeZEmj5V/",
+  "published_at": "2026-12-04T17:29:02+00:00"
 }

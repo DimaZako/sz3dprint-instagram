@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Заповнення і стінки: чому 100% заповнення не потрібне",
@@ -46,5 +46,8 @@
       "url": "https://magazine.raspberrypi.com/articles/experiments-with-strong-3d-prints",
       "claim": "у тесті додаткові периметри — найкращий спосіб підвищити міцність і вигідніші за додаткове заповнення; автори застерігають, що це не загальна відповідь"
     }
-  ]
+  ],
+  "media_id": "18027499244941821",
+  "permalink": "https://www.instagram.com/p/DgkGdV0miPy/",
+  "published_at": "2026-12-05T10:48:34+00:00"
 }

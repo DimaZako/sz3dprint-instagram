@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Орієнтація деталі під час друку і міцність між шарами",
@@ -51,5 +51,8 @@
       "url": "https://www.doitpoms.ac.uk/tlplib/add_manuf/fdm.php",
       "claim": "міцність між шарами залежить від зчеплення; чим холодніший сусідній рядок, тим слабше з'єднання"
     }
-  ]
+  ],
+  "media_id": "17958304908295638",
+  "permalink": "https://www.instagram.com/p/Dgkqw4qDnv4/",
+  "published_at": "2026-12-05T16:05:48+00:00"
 }

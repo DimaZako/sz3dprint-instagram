@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Брим і спідниця: як утримати деталь на столі",
@@ -46,5 +46,8 @@
       "url": "https://matterhackers.com/news/-how-to-stop-filament-warping-in-3d-printed-parts",
       "claim": "деталь з дуже малою площею контакту зі столом може зірватися під час друку; брим допомагає проти загинання"
     }
-  ]
+  ],
+  "media_id": "17922601605536716",
+  "permalink": "https://www.instagram.com/p/DgmRylajFTc/",
+  "published_at": "2026-12-06T07:06:01+00:00"
 }

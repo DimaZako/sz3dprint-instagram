@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Сушіння філаменту: ознаки вологого пластику і як сушити",
@@ -41,5 +41,8 @@
       "url": "https://wiki.polymaker.com/printing-tips/common-printing-issues/wet-filament",
       "claim": "ознаки: шорсткість, пухирці, крихкі шари, павутинка, тріск і шипіння від пари; PLA низька чутливість, ABS помірна, PETG і TPU дуже гігроскопічні; дотримуватися значень для конкретного філаменту"
     }
-  ]
+  ],
+  "media_id": "18119073860324649",
+  "permalink": "https://www.instagram.com/p/DgnPmpJjD_0/",
+  "published_at": "2026-12-06T16:06:09+00:00"
 }

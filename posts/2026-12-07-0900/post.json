@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "Чак Халл, стереолітографія і перший комерційний 3D-принтер SLA-1",
@@ -44,5 +44,8 @@
       "url": "https://spectrum.ieee.org/layerbylayer-the-evolution-of-3d-printing",
       "claim": "Галл заснував 3D Systems у 1986 році, перший комерційний принтер SLA-1 — 1987"
     }
-  ]
+  ],
+  "media_id": "18065867033566256",
+  "permalink": "https://www.instagram.com/p/Dgo2j3VGh2p/",
+  "published_at": "2026-12-07T07:05:49+00:00"
 }

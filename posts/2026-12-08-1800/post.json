@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "TPU: гнучкий пластик для чохлів, ущільнювачів і амортизаторів",
@@ -44,5 +44,8 @@
       "url": "https://www.flashforge.com/blogs/news/ultimate-guide-to-tpu-3d-printing",
       "claim": "шкала Шора A для гумоподібних матеріалів; ущільнювачі, прокладки, кліпси, відбійники; тонка деталь з 95A м'якша, ніж товста з щільним заповненням"
     }
-  ]
+  ],
+  "media_id": "18231912085335695",
+  "permalink": "https://www.instagram.com/p/DgsZLTMHEUE/",
+  "published_at": "2026-12-08T16:06:01+00:00"
 }

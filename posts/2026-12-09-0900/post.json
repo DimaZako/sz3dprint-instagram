@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "technologies",
   "rubric_label": "Технології",
   "topic": "SLA: як рідка смола твердне під лазером шар за шаром",
@@ -39,5 +39,8 @@
       "url": "https://www.doitpoms.ac.uk/tlplib/add_manuf/photopolymer.php",
       "claim": "ванна рідкого фотополімеру, лазер затверджує шар за шаром, платформа зміщується; висока роздільна здатність і малий мінімальний розмір деталей; деталі крихкі і схильні до повзучості"
     }
-  ]
+  ],
+  "media_id": "18103003946423517",
+  "permalink": "https://www.instagram.com/p/DguAJgUCTHw/",
+  "published_at": "2026-12-09T07:05:52+00:00"
 }

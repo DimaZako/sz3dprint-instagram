@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "technologies",
   "rubric_label": "Технології",
   "topic": "SLS: друк із порошку, де деталь тримає сам порошок",
@@ -39,5 +39,8 @@
       "url": "https://www.doitpoms.ac.uk/tlplib/add_manuf/powder_bed.php",
       "claim": "лазер спікає полімерний порошок шарами; камера трохи нижче точки плавлення; підтримки не потрібні, бо деталь тримає порошок; матеріали переважно нейлони; шорстка поверхня"
     }
-  ]
+  ],
+  "media_id": "17982865281149842",
+  "permalink": "https://www.instagram.com/p/Dgu99qVETla/",
+  "published_at": "2026-12-09T16:06:08+00:00"
 }

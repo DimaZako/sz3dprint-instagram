@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: 3D-друк завжди дешевший за лиття в прес-форми",
@@ -44,5 +44,8 @@
       "url": "https://pro.prusa3d.com/?p=16235",
       "claim": "прес-форма за 6000 євро, близько 80 000 деталей до точки, де лиття дешевше; враховувати простої, працю, енергію"
     }
-  ]
+  ],
+  "media_id": "18117236135617506",
+  "permalink": "https://www.instagram.com/p/Dgwk9pMlEsQ/",
+  "published_at": "2026-12-10T07:06:07+00:00"
 }

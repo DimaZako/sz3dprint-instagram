@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф про будинок, надрукований за 24 години",
@@ -44,5 +44,8 @@
       "url": "https://www.designboom.com/architecture/apis-cor-pik-3d-printed-house-24-hours-02-28-2017",
       "claim": "Apis Cor і PIK, будинок надруковано на місці за 24 години"
     }
-  ]
+  ],
+  "media_id": "18465644671193142",
+  "permalink": "https://www.instagram.com/p/Dgxivi0H7OQ/",
+  "published_at": "2026-12-10T16:05:49+00:00"
 }

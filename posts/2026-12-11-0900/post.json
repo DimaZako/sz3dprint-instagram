@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "applications",
   "rubric_label": "Де це використовують",
   "topic": "Паливна форсунка GE LEAP: 20 деталей замінили однією надрукованою",
@@ -49,5 +49,8 @@
       "url": "https://www.asme.org/topics-resources/content/video-printing-high-performance-fuel-nozzle",
       "claim": "надрукована паливна форсунка GE, об'єднання частин в одну деталь"
     }
-  ]
+  ],
+  "media_id": "18039141359889492",
+  "permalink": "https://www.instagram.com/p/DgzJuoTDURt/",
+  "published_at": "2026-12-11T07:05:45+00:00"
 }

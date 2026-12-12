@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Який файл надсилати на друк: STL, 3MF і одиниці виміру",
@@ -44,5 +44,8 @@
       "url": "https://www.onshape.com/en/resource-center/tech-tips/stl-vs-3mf-files-additive-manufacturing",
       "claim": "STL — сітка трикутників без одиниць виміру; STL лишається найсумісніший формат"
     }
-  ]
+  ],
+  "media_id": "18005470520816857",
+  "permalink": "https://www.instagram.com/p/Dg1ui0IFjIM/",
+  "published_at": "2026-12-12T07:05:55+00:00"
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Мінімальна товщина стінок і дрібних деталей у FDM-друці",
@@ -44,5 +44,8 @@
       "url": "https://www.stratasys.com/siteassets/sdm/content---website-storage/design-guides/dg_sdm_fdm_0725a.pdf",
       "claim": "мінімальна товщина стінки зазвичай у 4 рази більша за товщину шару, близько 1,0 мм для шару 0,25 мм"
     }
-  ]
+  ],
+  "media_id": "17870545611679270",
+  "permalink": "https://www.instagram.com/p/Dg2sUvmGlYo/",
+  "published_at": "2026-12-12T16:05:55+00:00"
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Павутинка (stringing): звідки беруться нитки між частинами деталі",
@@ -44,5 +44,8 @@
       "url": "https://polymaker.com/the-top-5-reasons-petg-filament-strings-on-3d-prints/",
       "claim": "волога і температура спричиняють павутинку в PETG; PETG схильний до неї"
     }
-  ]
+  ],
+  "media_id": "18033731768863277",
+  "permalink": "https://www.instagram.com/p/Dg4TWC5GnE9/",
+  "published_at": "2026-12-13T07:06:07+00:00"
 }

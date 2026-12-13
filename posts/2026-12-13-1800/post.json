@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Підтримки у FDM-друці і правило 45 градусів",
@@ -44,5 +44,8 @@
       "url": "https://www.wevolver.com/article/how-to-3d-print-overhangs-supports-bridging-new-innovations",
       "claim": "45° — орієнтир, не універсальна межа; успіх мостів залежить від довжини і охолодження"
     }
-  ]
+  ],
+  "media_id": "18118000523612222",
+  "permalink": "https://www.instagram.com/p/Dg5Ukq0jOPu/",
+  "published_at": "2026-12-13T16:35:55+00:00"
 }

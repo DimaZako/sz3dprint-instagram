@@ -1,7 +1,7 @@
 {
   "date": "2026-12-14",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "Скотт Крамп, клейовий пістолет і винахід FDM",
@@ -49,5 +49,8 @@
       "url": "https://fab.cba.mit.edu/classes/865.24/topics/additive/pages/matext.html",
       "claim": "патент US 5,121,329 (Crump), пріоритет 1989 року"
     }
-  ]
+  ],
+  "media_id": "17949204714367148",
+  "permalink": "https://www.instagram.com/p/Dg64H5zmiom/",
+  "published_at": "2026-12-14T07:05:49+00:00"
 }

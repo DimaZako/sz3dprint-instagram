@@ -1,7 +1,7 @@
 {
   "date": "2026-12-14",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "3Dirigo: рекордний надрукований човен Університету штату Мен",
@@ -49,5 +49,8 @@
       "url": "https://www.weforum.org/stories/2019/11/3d-print-world-largest-boat/",
       "claim": "25-футовий човен вагою 5000 фунтів, надрукований одним цілим за 72 години"
     }
-  ]
+  ],
+  "media_id": "18112229333349108",
+  "permalink": "https://www.instagram.com/p/Dg717AlJTSq/",
+  "published_at": "2026-12-14T16:05:49+00:00"
 }

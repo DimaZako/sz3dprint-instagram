@@ -1,7 +1,7 @@
 {
   "date": "2026-12-15",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "PLA: пластик з рослинної сировини, який м'якне від спеки",
@@ -54,5 +54,8 @@
       "url": "https://help.prusa3d.com/article/pla_2058",
       "claim": "PLA легкий у друку, не потребує закритої камери, низька теплостійкість"
     }
-  ]
+  ],
+  "media_id": "18138106978664200",
+  "permalink": "https://www.instagram.com/p/Dg-ato4F6S1/",
+  "published_at": "2026-12-15T16:05:57+00:00"
 }

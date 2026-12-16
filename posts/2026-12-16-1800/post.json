@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "technologies",
   "rubric_label": "Технології",
   "topic": "Слайсер і G-code: як модель перетворюється на команди для принтера",
@@ -44,5 +44,8 @@
       "url": "https://wiki.polymaker.com/the-basics/3d-slicers.md",
       "claim": "слайсер перетворює модель на шари і траєкторії, G-code містить рух, екструзію, температури, вентилятор; смоляні принтери — власні формати"
     }
-  ]
+  ],
+  "media_id": "18137412757753258",
+  "permalink": "https://www.instagram.com/p/DhA_k28j7CE/",
+  "published_at": "2026-12-16T16:06:34+00:00"
 }

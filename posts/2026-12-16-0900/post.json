@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "technologies",
   "rubric_label": "Технології",
   "topic": "Друк металом: лазерне сплавлення металевого порошку (LPBF)",
@@ -44,5 +44,8 @@
       "url": "https://research.chalmers.se/publication/522522/file/522522_Fulltext.pdf",
       "claim": "у L-PBF використовують інертну атмосферу, зазвичай аргон, близько атмосферного тиску"
     }
-  ]
+  ],
+  "media_id": "17956671606051049",
+  "permalink": "https://www.instagram.com/p/DhABuj5Dd9z/",
+  "published_at": "2026-12-16T07:05:58+00:00"
 }

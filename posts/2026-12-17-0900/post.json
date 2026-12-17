@@ -1,7 +1,7 @@
 {
   "date": "2026-12-17",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: надруковані органи вже пересаджують людям",
@@ -44,5 +44,8 @@
       "url": "https://www.smithsonianmag.com/smart-news/surgeons-transplant-3d-printed-ear-made-from-patients-own-cells-180980196/",
       "claim": "форма за 3D-скануванням здорового вуха; мікротія; потрібні подальші випробування перед схваленням FDA"
     }
-  ]
+  ],
+  "media_id": "17961986877281138",
+  "permalink": "https://www.instagram.com/p/DhCmhrGkdOn/",
+  "published_at": "2026-12-17T07:06:09+00:00"
 }

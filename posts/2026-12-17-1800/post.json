@@ -1,7 +1,7 @@
 {
   "date": "2026-12-17",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: будь-яка деталь з PLA безпечна для їжі",
@@ -44,5 +44,8 @@
       "url": "https://hackaday.com/2022/09/05/food-safe-3d-printing-a-study",
       "claim": "окреме дослідження не знайшло помітної пористості; контраргумент щодо ризику"
     }
-  ]
+  ],
+  "media_id": "18378541744214619",
+  "permalink": "https://www.instagram.com/p/DhDkToKGOqB/",
+  "published_at": "2026-12-17T16:05:49+00:00"
 }

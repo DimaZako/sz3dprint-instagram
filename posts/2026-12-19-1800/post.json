@@ -1,7 +1,7 @@
 {
   "date": "2026-12-19",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Зазори для деталей, які мають з'єднуватися",
@@ -44,5 +44,8 @@
       "url": "https://makerspace.uflib.ufl.edu/services/3dprocess/recommended-software-for-3d-printing/designing-for-3d-printing-tolerances-on-the-mk4-and-xl/",
       "claim": "для деталей, що з'єднуються, потрібен зазор; рекомендовано тестові зразки"
     }
-  ]
+  ],
+  "media_id": "18394434148236853",
+  "permalink": "https://www.instagram.com/p/DhIt65djxVG/",
+  "published_at": "2026-12-19T16:06:03+00:00"
 }

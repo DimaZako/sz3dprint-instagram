@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Перший шар: відстань сопла до столу і чиста поверхня",
@@ -49,5 +49,8 @@
       "url": "https://www.flashforge.com/blogs/news/how-to-clean-a-3d-printer-bed",
       "claim": "чищення ізопропіловим спиртом на холодному столі, мийний засіб для сильних забруднень, тримати пластину за краї"
     }
-  ]
+  ],
+  "media_id": "18107693423567238",
+  "permalink": "https://www.instagram.com/p/DhKU8aCIF0g/",
+  "published_at": "2026-12-20T07:06:17+00:00"
 }

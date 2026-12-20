@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-25",
+  "slot": "0900",
+  "status": "ready",
+  "rubric": "applications",
+  "rubric_label": "Де це використовують",
+  "topic": "Perseverance: 11 надрукованих металевих деталей на Марсі",
+  "keywords": [
+    "Perseverance",
+    "NASA",
+    "Марс",
+    "титан",
+    "PIXL",
+    "MOXIE"
+  ],
+  "headline": "На Марс прилетів ровер з 11 надрукованими деталями",
+  "card_text": "Надрукований титановий корпус приладу PIXL вийшов у 3–4 рази легшим, ніж якби його робили звичайним способом.",
+  "caption": "🔴 На Марсі їздить машина, частину якої надрукували на 3D-принтері. Це ровер NASA Perseverance.\n\nВін сів на Марс у лютому 2021 року і привіз 11 металевих деталей, зроблених 3D-друком. Лазер сплавляв металевий порошок шар за шаром, поки не виходила потрібна форма.\n\n🦾 П'ять деталей стоять у приладі PIXL на кінці роботизованої руки. Він просвічує каміння рентгеном і шукає сліди давнього життя. Корпус надрукували з титану, порожнистим і дуже тонким. За даними NASA, деталі вийшли в 3–4 рази легшими, ніж якби їх робили звичайним способом. Для приладу на довгій «руці» кожен грам має значення.\n\n🌬️ Ще шість деталей працювали в MOXIE, експерименті, який добував кисень із марсіанського повітря. Це теплообмінники з нікелевого сплаву. Зазвичай таку деталь роблять із двох половин і зварюють. Тут її надрукували цілою, тож шва, який може підвести, просто немає.\n\nЧому це цікаво не лише інженерам NASA? Обидва прийоми працюють і на Землі:\n• порожниста деталь з тонкими стінками легша, а форму тримає;\n• замість кількох частин можна надрукувати одну.\n\nТак само думають, коли проєктують кронштейн, корпус чи кріплення з пластику.\n\nЯку деталь ви б зробили легшою? Пишіть у коментарях 👇\n\n📷 Фото: NASA/JPL-Caltech/MSSS / Wikimedia Commons, Public domain\n\n#3dprinting #3дпринтер #3ддрук #марс #nasa #космос #3ддрукКиїв #3dprintkyiv #sz3dprint",
+  "hashtags": [
+    "#3dprinting",
+    "#3дпринтер",
+    "#3ддрук",
+    "#марс",
+    "#nasa",
+    "#космос",
+    "#3ддрукКиїв",
+    "#3dprintkyiv",
+    "#sz3dprint"
+  ],
+  "alt_text": "Картка рубрики «Де це використовують» з фото ровера Perseverance на Марсі: він має 11 металевих деталей, надрукованих на 3D-принтері.",
+  "cta": false,
+  "sources": [
+    {
+      "title": "NASA JPL: Perseverance Rover Bringing 3D-Printed Metal Parts to Mars",
+      "url": "https://www.jpl.nasa.gov/news/nasas-perseverance-rover-bringing-3d-printed-metal-parts-to-mars/",
+      "claim": "11 металевих деталей: 5 у PIXL (титан, у 3–4 рази менша маса), 6 теплообмінників MOXIE з нікелевого сплаву, кожен цілий замість двох зварених частин"
+    },
+    {
+      "title": "3DPrint.com: How the Perseverance Rover with 3D Printed Parts is Thriving on Mars",
+      "url": "https://3dprint.com/280097/how-the-perseverance-rover-with-3d-printed-parts-is-thriving-on-mars/amp/",
+      "claim": "11 деталей, 5 у PIXL і 6 у MOXIE, титановий корпус, у 3–4 рази легше"
+    },
+    {
+      "title": "Hackaday: A Look Inside JPL's Additive Manufacturing Center",
+      "url": "https://hackaday.com/2020/11/10/sending-3d-printed-parts-to-mars-a-look-inside-jpls-additive-manufacturing-center",
+      "claim": "11 надрукованих деталей на Perseverance, PIXL і MOXIE"
+    },
+    {
+      "title": "NASA: MOXIE Completes Mars Mission",
+      "url": "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/",
+      "claim": "MOXIE отримував кисень на Марсі й завершив роботу"
+    }
+  ],
+  "photo": {
+    "path": "photo.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Perseverance_Stuns_in_New_Selfie.png",
+    "author": "NASA/JPL-Caltech/MSSS",
+    "license": "Public domain",
+    "license_url": "",
+    "focus_x": 0.75,
+    "focus_y": 0.5
+  }
+}

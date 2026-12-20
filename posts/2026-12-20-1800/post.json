@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Температурна вежа: як підібрати температуру сопла під котушку",
@@ -44,5 +44,8 @@
       "url": "https://www.creality.com/blog/temperature-tower",
       "claim": "крок 5–10 °C, незмінні інші налаштування; типові діапазони PLA 200–230, PETG 220–240, ABS 220–250 °C; друкувати при зміні філаменту"
     }
-  ]
+  ],
+  "media_id": "18073501478685366",
+  "permalink": "https://www.instagram.com/p/DhLSsIEDbve/",
+  "published_at": "2026-12-20T16:05:49+00:00"
 }

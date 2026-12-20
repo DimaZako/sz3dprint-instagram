@@ -25,6 +25,8 @@ from urllib.parse import urlparse
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from photo import (STUDIO_DIR, ROOT, big_enough, caption_credit, crop_size, focus, is_own,  # noqa: E402
+                   normalize_license, photo_file)
 from history import (HISTORY_PATH, POSTS_DIR, ScriptError, load_history, load_queue,  # noqa: E402
                      load_settings, normalize_topic, repeat_window, timeline)
 
@@ -219,6 +221,52 @@ def check_card(post_path: Path, errors: list[str]) -> None:
             errors.append(f"{name} має розмір {size[0]}×{size[1]}, потрібно {CARD_SIZE[0]}×{CARD_SIZE[1]}.")
 
 
+def check_photo(post: dict, post_path: Path, errors: list[str]) -> None:
+    """Optional "photo": allowed licence, credit in the caption, big enough file."""
+    photo = post.get("photo")
+    if photo is None:
+        return
+    if not isinstance(photo, dict):
+        errors.append("Поле «photo» має бути об'єктом (path, source_url, author, license, …).")
+        return
+    missing = [k for k in ("source_url", "author", "license") if not isinstance(photo.get(k), str) or not photo[k].strip()]
+    for key in missing:
+        errors.append(f"photo.{key} відсутнє або порожнє.")
+    try:
+        focus(photo)
+    except ValueError as e:
+        errors.append(str(e))
+    try:
+        path = photo_file(photo, post_path.parent)
+        with Image.open(path) as im:
+            size = im.size
+        if not big_enough(*size):
+            errors.append("Фото замале: після обрізання під 4:5 {}×{}, потрібно від 900×1125.".format(*crop_size(*size)))
+    except ValueError as e:
+        errors.append(str(e))
+    except OSError:
+        errors.append(f"Немає файлу фото або він пошкоджений: {photo.get('path')}.")
+    if missing:
+        return
+
+    if is_own(photo):
+        original = (ROOT / photo["source_url"]).resolve()
+        if not original.is_relative_to(STUDIO_DIR) or not original.is_file():
+            errors.append("license «own» лише для фото студії: source_url має вказувати на файл у brand/photos/.")
+        return
+    if normalize_license(photo["license"]) != photo["license"]:
+        errors.append(f"Ліцензія фото «{photo['license']}» не дозволена. Можна лише Public domain, CC0, CC BY, CC BY-SA.")
+    if not valid_url(photo["source_url"]):
+        errors.append(f"photo.source_url: некоректний URL «{photo['source_url']}».")
+    if photo["license"].startswith("CC") and not valid_url(str(photo.get("license_url") or "")):
+        errors.append("photo.license_url: потрібне посилання на текст ліцензії.")
+    caption = post.get("caption")
+    if isinstance(caption, str):
+        before_tags = HASHTAG_RE.split(caption, maxsplit=1)[0].strip().splitlines()
+        if not before_tags or before_tags[-1].strip() != caption_credit(photo):
+            errors.append(f"У caption перед хештегами має бути окремий рядок: «{caption_credit(photo)}».")
+
+
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
@@ -272,6 +320,7 @@ def validate(post_path: Path, history_path: Path, before_render: bool = False,
     check_caption(post, settings, errors, warnings)
     check_sources(post, errors)
     check_card_text(post, errors)
+    check_photo(post, post_path, errors)
     check_topic(post, posts, repeat_window(settings), errors)
     if not before_render:
         check_card(post_path, errors)

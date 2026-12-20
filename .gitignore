@@ -9,3 +9,7 @@ _prompts/
 tests/cards/**/*.jpg
 tests/validate/*/card.jpg
 tests/validate/*/about.jpg
+
+# Photo candidates and layout samples
+posts/*/candidates/
+_samples/

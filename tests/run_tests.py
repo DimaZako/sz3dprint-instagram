@@ -17,7 +17,8 @@ failures = 0
 
 
 def run(*args):
-    r = subprocess.run([PY, *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    r = subprocess.run([PY, *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                       env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
     return r.returncode, r.stdout, r.stderr
 
 
@@ -603,6 +604,11 @@ if yaml:
           and csteps["Open issue if the token is broken"]["env"]["GH_TOKEN"] == "${{ github.token }}")
     check("refresh-token.yml і refresh_token.py прибрано",
           not (wf_dir / "refresh-token.yml").exists() and not (ROOT / "scripts/refresh_token.py").exists())
+
+print("== фото (tests/test_photo.py)")
+code, out, err = run("tests/test_photo.py")
+print(out.rstrip())
+check("tests/test_photo.py", code == 0, err)
 
 print()
 print("УСІ ТЕСТИ ПРОЙШЛИ" if not failures else f"НЕ ПРОЙШЛО: {failures}")

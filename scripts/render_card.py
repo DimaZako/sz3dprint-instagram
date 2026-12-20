@@ -6,6 +6,10 @@ Reads rubric_label, headline and card_text from post.json and writes
 card.jpg (1080x1350 JPEG) next to it. Colours, fonts, logo and handle come
 from config/brand.json. If the text cannot fit at the minimum font sizes,
 the script exits with an error instead of cutting the text.
+
+With a "photo" object in post.json (see photo.py) the card uses layout A: the
+photo fills the slide and fades into the background colour under the text.
+Without it the card keeps the plain design.
 """
 
 from __future__ import annotations
@@ -21,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.modules.setdefault("render_card", sys.modules[__name__])
 
 from PIL import Image, ImageDraw, ImageFont
+
+from photo import card_credit, crop_box, focus, photo_file
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND_PATH = ROOT / "config" / "brand.json"
@@ -47,6 +53,16 @@ PILL_PAD_X, PILL_PAD_Y = 30, 16
 LOGO_HEIGHT = 96
 HANDLE_FONT_SIZE = 36
 CONTENT_GAP = 56  # free space between header/footer and the text block
+
+# Layout A (photo card). Fractions are of the card height.
+FADE_START, FADE_MID, FADE_MID_ALPHA = 0.30, 0.60, 0.95
+TOP_SHADE_PX, TOP_SHADE_ALPHA = 220, 0.40
+PHOTO_TEXT_TOP = 0.54
+PHOTO_HEADLINE_SIZES = range(104, 47, -2)  # less room for text than on the plain card
+PHOTO_TEXT_GAP = 36       # between the text block and the footer divider
+CREDIT_FONT_SIZE = 20
+CREDIT_ALPHA = 0.30       # white, 70% transparent
+CREDIT_Y = H - 50
 
 # Card designs; brand.json "card_style" picks one.
 STYLES = {
@@ -173,10 +189,10 @@ def block_height(lines: list[str], f: ImageFont.FreeTypeFont, leading: float) ->
 
 # ---------- layout ----------
 
-def fit_text(headline: str, body: str, fonts: dict, width: int, height: int):
+def fit_text(headline: str, body: str, fonts: dict, width: int, height: int, sizes: range = HEADLINE_SIZES):
     """Pick the biggest headline size (and matching body size) that fits."""
     reasons = set()
-    for hs in HEADLINE_SIZES:
+    for hs in sizes:
         hf = font(fonts["headline"], hs)
         h_lines = wrap_balanced(headline, hf, width)
         if h_lines is None:
@@ -206,7 +222,7 @@ def fit_text(headline: str, body: str, fonts: dict, width: int, height: int):
     why = "; ".join(sorted(reasons)) or "невідома причина"
     raise CardError(
         "Текст не вміщується на картку навіть за мінімального шрифту "
-        f"(заголовок {HEADLINE_SIZES[-1]} px, пояснення {BODY_MIN_SIZE} px): {why}. "
+        f"(заголовок {sizes[-1]} px, пояснення {BODY_MIN_SIZE} px): {why}. "
         f"Скоротіть headline (слів: {len(headline.split())}) або card_text (слів: {len(body.split())})."
     )
 
@@ -274,6 +290,44 @@ def draw_background(img: Image.Image, colors: dict, style: dict, logo: Image.Ima
     img.paste(layer, (0, 0), layer)
 
 
+def draw_photo_background(img: Image.Image, photo: dict, post_dir: Path, colors: dict) -> None:
+    """Photo cropped to the card, darkened to the background colour at the bottom and a bit at the top."""
+    try:
+        path = photo_file(photo, post_dir)
+        fx, fy = focus(photo)
+    except ValueError as e:
+        raise CardError(str(e))
+    try:
+        with Image.open(path) as im:
+            pic = im.convert("RGB")
+    except OSError:
+        raise CardError(f"Не вдалося відкрити фото: {path}")
+    img.paste(pic.resize((W, H), Image.LANCZOS, box=crop_box(*pic.size, fx, fy)))
+
+    shade = Image.new("L", (1, H))
+    for y in range(H):
+        pos = y / H
+        if pos < FADE_START:
+            bottom = 0.0
+        elif pos < FADE_MID:
+            bottom = FADE_MID_ALPHA * (pos - FADE_START) / (FADE_MID - FADE_START)
+        else:
+            bottom = FADE_MID_ALPHA + (1 - FADE_MID_ALPHA) * (y - FADE_MID * H) / (H - 1 - FADE_MID * H)
+        top = TOP_SHADE_ALPHA * max(0.0, 1 - y / TOP_SHADE_PX)
+        shade.putpixel((0, y), round(255 * max(top, bottom)))
+    img.paste(Image.new("RGB", (W, H), hex_rgb(colors["background"])), (0, 0), shade.resize((W, H)))
+
+
+def draw_credit(img: Image.Image, text: str, fonts: dict) -> None:
+    f = font(fonts["body"], CREDIT_FONT_SIZE)
+    if f.getlength(text) > W - 2 * MARGIN:
+        raise CardError(f"Кредит фото не вміщується в один рядок: «{text}». Скоротіть photo.author до імені автора.")
+    layer = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+    ImageDraw.Draw(layer).text((MARGIN, CREDIT_Y), text, font=f, anchor="lt",
+                               fill=(255, 255, 255, round(255 * CREDIT_ALPHA)))
+    img.paste(layer, (0, 0), layer)
+
+
 def x_for(width: float, align: str) -> float:
     return (W - width) / 2 if align == "center" else MARGIN
 
@@ -320,12 +374,12 @@ def draw_footer(img, d, brand: dict, logo: Image.Image, fonts: dict, colors: dic
     return top - 32
 
 
-def draw_text_block(d, hf, h_lines, bf, b_lines, top, bottom, colors, style) -> None:
+def draw_text_block(d, hf, h_lines, bf, b_lines, top, bottom, colors, style, centered=True) -> None:
     align = style["align"]
     h_h = block_height(h_lines, hf, HEADLINE_LEADING)
     b_h = block_height(b_lines, bf, BODY_LEADING)
     total = h_h + GAP_HEADLINE_BODY + b_h
-    y = top + (bottom - top - total) / 2
+    y = top + (bottom - top - total) / 2 if centered else top
 
     # Accent bar above the headline.
     bx = x_for(96, align)
@@ -372,7 +426,10 @@ def render(post_path: Path, style_id: int | None = None, out: Path | None = None
     style_id = style_id or int(brand.get("card_style", 1))
     if style_id not in STYLES:
         raise CardError(f"Невідомий card_style: {style_id}. Доступні: {', '.join(map(str, STYLES))}.")
-    style = STYLES[style_id]
+    photo = post.get("photo")
+    if photo is not None and not isinstance(photo, dict):
+        raise CardError("Поле «photo» має бути об'єктом (path, source_url, author, license, …).")
+    style = STYLES[1 if photo else style_id]  # layout A is built on design 1
     colors = card_colors(brand, style)
     fonts = {k: ROOT / v for k, v in brand["fonts"].items()}
     logo = load_logo(brand)
@@ -388,9 +445,19 @@ def render(post_path: Path, style_id: int | None = None, out: Path | None = None
     check_glyphs(fields["headline"], fonts["headline"])
     check_glyphs(fields["card_text"], fonts["body"])
     check_glyphs(brand["instagram_handle"], fonts["label"])
+    credit = None
+    if photo:
+        try:
+            credit = card_credit(photo)
+        except KeyError as e:
+            raise CardError(f"У photo немає поля {e}.")
+        check_glyphs(credit or "", fonts["body"])
 
     img = Image.new("RGB", (W, H))
-    draw_background(img, colors, style, logo)
+    if photo:
+        draw_photo_background(img, photo, post_path.parent, colors)
+    else:
+        draw_background(img, colors, style, logo)
     d = ImageDraw.Draw(img)
 
     pill_bottom = draw_pill(d, fields["rubric_label"], fonts, colors, style)
@@ -398,10 +465,16 @@ def render(post_path: Path, style_id: int | None = None, out: Path | None = None
 
     area_top = pill_bottom + CONTENT_GAP + 34  # room for the accent bar
     area_bottom = footer_top - CONTENT_GAP
+    if photo:
+        area_top = round(H * PHOTO_TEXT_TOP) + 25  # accent bar sits just above
+        area_bottom = footer_top - PHOTO_TEXT_GAP
+        if credit:
+            draw_credit(img, credit, fonts)
     hf, h_lines, bf, b_lines = fit_text(
-        fields["headline"], fields["card_text"], fonts, W - 2 * MARGIN, area_bottom - area_top
+        fields["headline"], fields["card_text"], fonts, W - 2 * MARGIN, area_bottom - area_top,
+        PHOTO_HEADLINE_SIZES if photo else HEADLINE_SIZES,
     )
-    draw_text_block(d, hf, h_lines, bf, b_lines, area_top, area_bottom, colors, style)
+    draw_text_block(d, hf, h_lines, bf, b_lines, area_top, area_bottom, colors, style, centered=not photo)
 
     out = out or post_path.parent / "card.jpg"
     save_jpeg(img, out)

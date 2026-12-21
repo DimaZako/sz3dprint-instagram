@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "Strati: електромобіль із надрукованим кузовом",
@@ -53,5 +53,8 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "focus_x": 0.52,
     "focus_y": 0.5
-  }
+  },
+  "media_id": "18136997581878718",
+  "permalink": "https://www.instagram.com/p/DhM5slUDKwT/",
+  "published_at": "2026-12-21T07:05:53+00:00"
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "Міст MX3D в Амстердамі: надрукований зварювальними роботами",
@@ -44,5 +44,8 @@
       "url": "https://www.utwente.nl/en/news/2021/7/1125464/world-premiere-queen-maxima-opens-first-3d-printed-steel-bridge",
       "claim": "відкриття 15 липня 2021 року, зварювальні роботи MX3D, датчики"
     }
-  ]
+  ],
+  "media_id": "18153188476585974",
+  "permalink": "https://www.instagram.com/p/DhN3gQbDVKs/",
+  "published_at": "2026-12-21T16:05:59+00:00"
 }

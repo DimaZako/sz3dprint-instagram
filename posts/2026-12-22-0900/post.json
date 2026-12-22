@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "ASA: чому цей пластик витримує сонце, а ABS жовтіє",
@@ -44,5 +44,8 @@
       "url": "https://help.prusa3d.com/article/abs_2058",
       "claim": "деталі з ABS надворі жовтіють і стають крихкішими"
     }
-  ]
+  ],
+  "media_id": "18118706564594903",
+  "permalink": "https://www.instagram.com/p/DhPefO_jVG3/",
+  "published_at": "2026-12-22T07:05:51+00:00"
 }

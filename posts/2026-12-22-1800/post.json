@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "PVA: водорозчинний пластик для підтримок",
@@ -44,5 +44,8 @@
       "url": "https://wiki.polymaker.com/polymaker-products/polymaker-filaments/specialty-filament/polydissolve-tm-s1",
       "claim": "підтримки на основі PVA розчиняються за 6–12 годин; швидше в теплій воді та з рухом"
     }
-  ]
+  ],
+  "media_id": "18083092943581254",
+  "permalink": "https://www.instagram.com/p/DhQcU7GiTxz/",
+  "published_at": "2026-12-22T16:06:16+00:00"
 }

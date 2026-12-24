@@ -1,7 +1,7 @@
 {
   "date": "2026-12-24",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: принтер, що друкує PLA, нічого не виділяє в повітря",
@@ -44,5 +44,8 @@
       "url": "https://help.prusa3d.com/article/abs_2058",
       "claim": "ABS виділяє стирол, друкувати в провітрюваному приміщенні, але без протягу біля деталі"
     }
-  ]
+  ],
+  "media_id": "17968685304233018",
+  "permalink": "https://www.instagram.com/p/DhVl5qYly3S/",
+  "published_at": "2026-12-24T16:06:04+00:00"
 }

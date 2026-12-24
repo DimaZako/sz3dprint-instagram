@@ -1,7 +1,7 @@
 {
   "date": "2026-12-24",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: 3D-принтери друкують лише пластиком (скло)",
@@ -49,5 +49,8 @@
       "url": "https://physicstoday.aip.org/news/printing-glass-in-3d",
       "claim": "стереолітографія, випалювання полімеру і спікання; лінзи, оптика"
     }
-  ]
+  ],
+  "media_id": "17984437706922804",
+  "permalink": "https://www.instagram.com/p/DhUoKjsD4Se/",
+  "published_at": "2026-12-24T07:06:48+00:00"
 }

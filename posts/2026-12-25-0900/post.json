@@ -1,7 +1,7 @@
 {
   "date": "2026-12-25",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "applications",
   "rubric_label": "Де це використовують",
   "topic": "Perseverance: 11 надрукованих металевих деталей на Марсі",
@@ -59,5 +59,8 @@
     "license_url": "",
     "focus_x": 0.75,
     "focus_y": 0.5
-  }
+  },
+  "media_id": "18100029479259514",
+  "permalink": "https://www.instagram.com/p/DhXM4FuDmgi/",
+  "published_at": "2026-12-25T07:05:52+00:00"
 }

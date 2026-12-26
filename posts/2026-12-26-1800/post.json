@@ -1,7 +1,7 @@
 {
   "date": "2026-12-26",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Різьба в надрукованій деталі: латунні вставки і гайки",
@@ -44,5 +44,8 @@
       "url": "https://www.spirol.com/resources/white-papers/how-to-select-a-threaded-insert-for-your-3d-printed-assembly/",
       "claim": "вставки дають багаторазову різьбу і міцніше з'єднання в надрукованих деталях"
     }
-  ]
+  ],
+  "media_id": "17890993572502614",
+  "permalink": "https://www.instagram.com/p/DhavdXRFPdL/",
+  "published_at": "2026-12-26T16:05:46+00:00"
 }

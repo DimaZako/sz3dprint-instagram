@@ -1,7 +1,7 @@
 {
   "date": "2026-12-26",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Висота шару: коли потрібна гладкість, а коли швидкість",
@@ -39,5 +39,8 @@
       "url": "https://www.snapmaker.com/blog/3d-printer-layer-height/",
       "claim": "0,10–0,15 мм для деталізованих моделей, 0,20–0,25 мм для звичайних, товстіші для прототипів; тонкий шар довше друкується; на XY не впливає"
     }
-  ]
+  ],
+  "media_id": "17901085692654449",
+  "permalink": "https://www.instagram.com/p/DhZxtWVmgNd/",
+  "published_at": "2026-12-26T07:06:22+00:00"
 }

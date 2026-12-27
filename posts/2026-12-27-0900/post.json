@@ -1,7 +1,7 @@
 {
   "date": "2026-12-27",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "fdm_tips",
   "rubric_label": "Поради FDM",
   "topic": "Друк ABS: чому кути задираються і як цього уникнути",
@@ -44,5 +44,8 @@
       "url": "https://www.wevolver.com/article/abs-print-temperature-considerations-nozzle-bed-enclosure",
       "claim": "ABS викривляється під час охолодження, потрібні стіл 95–110 °C і закрита камера"
     }
-  ]
+  ],
+  "media_id": "18359449639219603",
+  "permalink": "https://www.instagram.com/p/DhcWeZjF3RL/",
+  "published_at": "2026-12-27T07:05:58+00:00"
 }

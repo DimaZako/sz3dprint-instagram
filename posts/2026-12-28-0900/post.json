@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-28",
+  "slot": "0900",
+  "status": "ready",
+  "rubric": "history_records",
+  "rubric_label": "Історія і рекорди",
+  "topic": "MakerBot Cupcake CNC: домашній 3D-принтер-конструктор за 750 доларів",
+  "keywords": [
+    "MakerBot",
+    "Cupcake CNC",
+    "домашній 3D-принтер",
+    "2009",
+    "історія"
+  ],
+  "headline": "Домашній 3D-принтер 2009 року збирали самі, як конструктор",
+  "card_text": "MakerBot Cupcake CNC продавали набором за 750 доларів. Він друкував речі завбільшки з великий кекс.",
+  "caption": "🧁 Один із перших домашніх 3D-принтерів звався «Кекс» і друкував речі розміром приблизно з великий кекс.\n\nУ 2009 році троє друзів із Нью-Йорка, Бре Петтіс, Адам Маєр і Зак Сміт, заснували компанію MakerBot. Їхня перша машина звалася Cupcake CNC. Деталі для прототипу вони вирізали лазером у майстерні спільноти NYC Resistor, а готовий зразок встигли привезти на фестиваль SXSW у березні.\n\n📦 Купити готовий принтер було не можна. За 750 доларів приходила коробка: мотори, ремені, підшипники, деталі корпусу. Збирали все самі. Перші партії були на 20 машин, а до кінця року вже на 150.\n\n🔓 Проєкт виріс із відкритого принтера RepRap. Cupcake взяв від нього багато ідей, і його креслення теж виклали у відкритий доступ. Тому ентузіасти могли не лише зібрати принтер, а й змінити його під себе.\n\nСьогодні один такий Cupcake зберігається в музеї Powerhouse у Сіднеї.\n\n⚙️ Що змінилося відтоді? Принтери стали більшими, швидшими й точнішими, багато моделей працює майже одразу з коробки. А принцип той самий: розплавлений пластик лягає шар за шаром.\n\nВи б узялися збирати принтер з нуля чи краще одразу готовий? Пишіть у коментарях 👇\n\nА можна взагалі без принтера: надішліть модель чи ідею в Direct або в Telegram @Gregolar, і ми надрукуємо.\n\n📷 Фото: Bre Pettis / Wikimedia Commons, CC BY 2.0\n\n#3dprinting #3дпринтер #3ддрук #makerbot #історія3ддруку #diy #3ддрукКиїв #3dprintkyiv #sz3dprint",
+  "hashtags": [
+    "#3dprinting",
+    "#3дпринтер",
+    "#3ддрук",
+    "#makerbot",
+    "#історія3ддруку",
+    "#diy",
+    "#3ддрукКиїв",
+    "#3dprintkyiv",
+    "#sz3dprint"
+  ],
+  "alt_text": "Картка рубрики «Історія і рекорди» з фото дерев'яного корпусу принтера: домашній 3D-принтер MakerBot Cupcake CNC 2009 року продавали набором за 750 доларів, і покупці збирали його самі.",
+  "cta": true,
+  "sources": [
+    {
+      "title": "Make: MakerBot Origins",
+      "url": "https://makezine.com/article/digital-fabrication/3d-printing-workshop/makerbot-origins-the-revolution-will-be-squirted/",
+      "claim": "засновники Петтіс, Маєр, Сміт; прототип до SXSW у березні 2009; лазерний різак NYC Resistor; партії 20 і 150; набір 750 доларів; спорідненість із RepRap"
+    },
+    {
+      "title": "Hackaday: CupCake CNC Kit",
+      "url": "https://hackaday.com/2009/03/16/cupcake-cnc-kit",
+      "claim": "набір за 750 доларів з моторами, ременями, підшипниками, деталями корпусу"
+    },
+    {
+      "title": "Cool Tools: MakerBot Cupcake CNC",
+      "url": "https://kk.org/cooltools/?p=4214",
+      "claim": "настільний принтер-набір за 750 доларів, друкує речі розміром приблизно з великий кекс"
+    },
+    {
+      "title": "Google Arts & Culture / Powerhouse Museum: Cupcake CNC 3D printer",
+      "url": "https://artsandculture.google.com/asset/cupcake-cnc-3d-printer/agFr3MaWv7HOYg",
+      "claim": "Cupcake CNC 2009 року в колекції Powerhouse Museum у Сіднеї, відкриті креслення"
+    }
+  ],
+  "photo": {
+    "path": "photo.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:MakerBot_Glamour_Shot_-_Flickr_-_bre_pettis.jpg",
+    "author": "Bre Pettis",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "focus_x": 0.5,
+    "focus_y": 1.0
+  }
+}

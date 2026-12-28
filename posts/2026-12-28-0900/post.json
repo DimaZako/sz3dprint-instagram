@@ -1,7 +1,7 @@
 {
   "date": "2026-12-28",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "history_records",
   "rubric_label": "Історія і рекорди",
   "topic": "MakerBot Cupcake CNC: домашній 3D-принтер-конструктор за 750 доларів",
@@ -58,5 +58,8 @@
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "focus_x": 0.5,
     "focus_y": 1.0
-  }
+  },
+  "media_id": "18103920500680249",
+  "permalink": "https://www.instagram.com/p/Dhe7QXcDeaT/",
+  "published_at": "2026-12-28T07:05:50+00:00"
 }

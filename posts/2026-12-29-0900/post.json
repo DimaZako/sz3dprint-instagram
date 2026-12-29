@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "Філамент із деревом: PLA з деревним пилом",
@@ -39,5 +39,8 @@
       "url": "https://wiki.snapmaker.com/en/FAQ/Modules_Accessories_Materials/Wood_PLA_Filament",
       "claim": "матова поверхня, менш помітні шари; шліфування, фарбування, тонування; рамки, декор, макети, косплей; не радять сопло 0,2 мм; м'якне близько 60 °C"
     }
-  ]
+  ],
+  "media_id": "18117651857250231",
+  "permalink": "https://www.instagram.com/p/DhhgDnkDQ3Y/",
+  "published_at": "2026-12-29T07:05:53+00:00"
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "materials",
   "rubric_label": "Матеріали",
   "topic": "Нейлон: зносостійкий пластик, який боїться вологи",
@@ -39,5 +39,8 @@
       "url": "https://wiki.polymaker.com/the-basics/3d-printing-materials/pa",
       "claim": "низьке тертя, шестерні й підшипники; швидко вбирає вологу, сушити 6–8 годин і тримати в сушарці; розміри готових деталей можуть трохи змінитися; викривлення"
     }
-  ]
+  ],
+  "media_id": "17972579598215476",
+  "permalink": "https://www.instagram.com/p/Dhid2-nD_04/",
+  "published_at": "2026-12-29T16:05:56+00:00"
 }

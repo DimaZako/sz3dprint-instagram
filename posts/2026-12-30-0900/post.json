@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "technologies",
   "rubric_label": "Технології",
   "topic": "Багатоколірний FDM-друк: як принтер міняє кольори",
@@ -44,5 +44,8 @@
       "url": "https://www.flashforge.com/blogs/news/tool-changer-3d-printers-explained",
       "claim": "спільне сопло промивають при кожній заміні, це додає часу й відходів; окремі головки зменшують відходи"
     }
-  ]
+  ],
+  "media_id": "18194134042420484",
+  "permalink": "https://www.instagram.com/p/DhkE4D2mhtQ/",
+  "published_at": "2026-12-30T07:06:17+00:00"
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: надрукована ваза чи горщик завжди протікає",
@@ -44,5 +44,8 @@
       "url": "https://formlabs.com/global/white-papers/3d-printing-watertight-enclosures-and-pressure-testing-results/",
       "claim": "випробування корпусів під тиском; FDM-корпуси потребують обробки й герметизації"
     }
-  ]
+  ],
+  "media_id": "18212352160377607",
+  "permalink": "https://www.instagram.com/p/Dhmpoz7jngn/",
+  "published_at": "2026-12-31T07:05:49+00:00"
 }

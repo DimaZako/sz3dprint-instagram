@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "myth_or_fact",
   "rubric_label": "Міф чи правда",
   "topic": "Міф: швидкий принтер надрукує що завгодно за кілька хвилин",
@@ -39,5 +39,8 @@
       "url": "https://qidi3d.com/blogs/print-lab/fdm-600mm-speed-new-standard",
       "claim": "600 мм/с це стеля, а не середня швидкість; розгін, межа потоку сопла, мінімальний час шару для охолодження"
     }
-  ]
+  ],
+  "media_id": "17984806794158166",
+  "permalink": "https://www.instagram.com/p/DhnnblckSK9/",
+  "published_at": "2026-12-31T16:05:48+00:00"
 }

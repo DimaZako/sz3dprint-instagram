@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "applications",
   "rubric_label": "Де це використовують",
   "topic": "3D-друк шоколадом: як працює принтер Cocoa Press",
@@ -44,5 +44,8 @@
       "url": "https://hackaday.com/2018/09/29/maker-faire-ny-cocoa-press-chocolate-printer",
       "claim": "рання версія з охолодженням повітрям через елементи Пельтьє"
     }
-  ]
+  ],
+  "media_id": "18020229812993775",
+  "permalink": "https://www.instagram.com/p/DhqMPy5FGtW/",
+  "published_at": "2027-01-01T16:06:07+00:00"
 }

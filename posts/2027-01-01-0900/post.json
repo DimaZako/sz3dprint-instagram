@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "applications",
   "rubric_label": "Де це використовують",
   "topic": "Корона королеви Рамонди з «Чорної Пантери»",
@@ -44,5 +44,8 @@
       "url": "https://aud.ucla.edu/news-events/news/wakanda-forever-best-costume-design",
       "claim": "«Оскар» за костюми у 2019 і 2023 роках; нова надрукована корона й прикраса на шию для другого фільму"
     }
-  ]
+  ],
+  "media_id": "18384839266245314",
+  "permalink": "https://www.instagram.com/p/DhpOeKXCdUa/",
+  "published_at": "2027-01-01T07:06:20+00:00"
 }

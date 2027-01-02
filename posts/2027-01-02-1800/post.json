@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
   "slot": "1800",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Фарбування надрукованої деталі: шліфування, ґрунт, тонкі шари",
@@ -44,5 +44,8 @@
       "url": "https://www.creality.com/blog/3d-print-finishing-and-smoothing",
       "claim": "від грубого паперу до дрібного; мокре шліфування для PLA; ґрунт; функціональним деталям досить легкого шліфування"
     }
-  ]
+  ],
+  "media_id": "17952923346369819",
+  "permalink": "https://www.instagram.com/p/DhsxC0lDcOy/",
+  "published_at": "2027-01-02T16:06:07+00:00"
 }

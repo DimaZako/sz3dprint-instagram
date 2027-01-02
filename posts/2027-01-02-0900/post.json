@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
   "slot": "0900",
-  "status": "ready",
+  "status": "published",
   "rubric": "client_tips",
   "rubric_label": "Порада замовнику",
   "topic": "Напис або логотип на деталі: якого розміру робити літери",
@@ -44,5 +44,8 @@
       "url": "https://www.sovol3d.com/blogs/news/3d-printing-text-and-logos-how-to-emboss-engrave-and-print-clean-details",
       "claim": "жирний шрифт без зарубок, Arial, Montserrat; близько 1 мм; заглиблений міцніший, випуклий помітніший; сопло 0,4 мм"
     }
-  ]
+  ],
+  "media_id": "18146365735625320",
+  "permalink": "https://www.instagram.com/p/DhrzQapDXyi/",
+  "published_at": "2027-01-02T07:06:14+00:00"
 }
